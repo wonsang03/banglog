@@ -96,9 +96,10 @@ button.chip svg{width:13px;height:13px;margin-right:-3px}
 .ob-meta b{font-size:14px;font-weight:650}
 .ob-compare{width:78%;max-width:260px}
 .ob-foot{padding:10px 24px calc(16px + var(--safe-bottom))}
-.ob-dots{display:flex;gap:6px;justify-content:center;margin-bottom:18px}
-.ob-dots button{width:7px;height:7px;padding:0;border:0;border-radius:4px;background:var(--line-2);cursor:pointer;transition:width .4s var(--ease),background .4s}
-.ob-dots button[aria-selected=true]{width:24px;background:var(--ink)}
+/* 단계 점: 줄 전체가 하나의 버튼(높이 44px). 지금 점의 오른쪽을 누르면 다음, 왼쪽은 이전 */
+.ob-dots{appearance:none;border:0;background:none;display:flex;gap:6px;justify-content:center;align-items:center;height:44px;min-width:160px;padding:0 16px;margin:-14px auto -5px;cursor:pointer}
+.ob-dots i{display:block;width:7px;height:7px;border-radius:4px;background:var(--line-2);transition:width .4s var(--ease),background .4s}
+.ob-dots i.on{width:24px;background:var(--ink)}
 .ob-later{display:block;margin:4px auto 0}
 .ob-later.hide{visibility:hidden}
 
@@ -157,7 +158,7 @@ button.chip svg{width:13px;height:13px;margin-right:-3px}
 .scan .chip-glass{background:rgba(22,24,28,.5)}
 .btn-icon.glass.on{background:#fff;color:#111318}
 .scan-panel{position:absolute;z-index:2;left:14px;right:14px;bottom:calc(18px + var(--safe-bottom));border-radius:28px;padding:22px}
-.scan-result{position:absolute;z-index:3;left:0;right:0;bottom:0;max-height:90%;overflow:auto;background:var(--surface);color:var(--ink);border-radius:32px 32px 0 0;padding:10px 22px calc(18px + var(--safe-bottom));animation:sheetUp .6s var(--ease) both}
+.scan-result{position:absolute;z-index:3;left:0;right:0;bottom:0;max-height:90%;overflow:auto;overscroll-behavior:contain;background:var(--surface);color:var(--ink);border-radius:32px 32px 0 0;padding:10px 22px calc(18px + var(--safe-bottom));animation:sheetUp .6s var(--ease) both}
 .res-plan{margin:16px auto 18px;width:220px}
 
 /* ── 촬영 안내 ───────────────────────── */
@@ -219,7 +220,7 @@ button.chip svg{width:13px;height:13px;margin-right:-3px}
 .shutter[disabled]{opacity:.25}
 .cam-side{justify-self:start;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:rgba(255,255,255,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;border:0;color:#fff}
 .cam-side svg{width:22px;height:22px}
-.cam-side.txt{justify-self:end;width:auto;height:40px;padding:0 15px;border-radius:999px;font-size:13.5px;font-weight:620}
+.cam-side.txt{justify-self:end;width:auto;height:44px;padding:0 15px;border-radius:999px;font-size:13.5px;font-weight:620}
 .cam-side[disabled]{opacity:.3}
 .cam-mode{position:absolute;z-index:3;left:0;right:0;bottom:calc(12px + var(--safe-bottom));text-align:center;font-size:11.5px;color:rgba(255,255,255,.62)}
 .linkbtn{background:none;border:0;padding:0;color:#fff;font:inherit;font-weight:650;text-decoration:underline;text-underline-offset:2px;cursor:pointer}

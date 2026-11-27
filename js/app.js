@@ -105,6 +105,10 @@ function bindSwipe(){
 // ── 동작
 const ACT = {
   obNext(){ ui.obFrom = ui.ob; ui.ob = Math.min(OB.length - 1, ui.ob + 1); render(); },
+  // 단계 점: 지금 점보다 오른쪽을 누르면 다음, 왼쪽을 누르면 이전 단계(휴대폰 페이지 점과 같은 방식)
+  obDot(t, e){ const on = t.querySelector('i.on'), r = on && on.getBoundingClientRect();
+    const dir = !e || !e.clientX || !r ? 1 : e.clientX < r.left + r.width / 2 ? -1 : 1, n = ui.ob + dir;
+    if(n >= 0 && n < OB.length){ ui.obFrom = ui.ob; ui.ob = n; render(); } },
   obSkip(){ S.onboarded = true; saveState(); go('home'); },
   obStart(){ S.onboarded = true; saveState(); ui.scan = 0; go(S.scanned ? 'guide' : 'scan'); },
   scanStart(){ ui.scan = .01; ui.scanT0 = performance.now(); render(); scanStop(); scanNext(); },
@@ -119,9 +123,9 @@ const ACT = {
     if(ui.screen === 'camera'){ if(n){ ui.pid = ui.sel = n; ui.step = 'wide'; ui.pending = null; render(); } else { ui.sel = null; go('guide'); } }
     else { ui.sel = n || pid; render(); }
   },
-  shutter(){ const g = grab(); ui.pending = g.src; ui.pendingArt = g.art || null; render(); const f = $('#flash'); if(f) f.classList.add('go'); },
+  shutter(){ const g = grab(); ui.pending = g.src; ui.pendingArt = g.art || null; buzz(15); render(); const f = $('#flash'); if(f) f.classList.add('go'); },
   retake(){ ui.pending = null; ui.pendingArt = null; render(); },
-  accept(){ const shot = putShot(ui.pending); ui.pending = null; ui.pendingArt = null; ui.sealed = shot; ui.sealedStep = ui.step; render(); },
+  accept(){ buzz([10, 40, 20]); const shot = putShot(ui.pending); ui.pending = null; ui.pendingArt = null; ui.sealed = shot; ui.sealedStep = ui.step; render(); },
   addClose(){ ui.sealed = null; ui.step = 'close'; ui.pending = null; render(); },
   next(){ ui.sealed = null; const n = nextAfter(ui.pid);
     if(n){ ui.pid = ui.sel = n; ui.step = 'wide'; ui.pending = null; render(); } else { ui.sel = null; go('guide'); } },
@@ -146,7 +150,7 @@ const ACT = {
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-go],[data-act],[data-shoot],[data-pid],[data-pin],[data-pick],[data-ob],[data-reason],[data-chk],[data-cmpr],[data-scope],[data-ex]');
   if(!t || t.disabled) return; const d = t.dataset;
-  if(d.act) return ACT[d.act] && ACT[d.act](t);
+  if(d.act) return ACT[d.act] && ACT[d.act](t, e);
   if(d.shoot){ ui.pid = ui.sel = +d.shoot; ui.step = 'wide'; ui.pending = null; ui.sealed = null; return go('camera'); }
   if(d.pin){ const id = +d.pin; if(ui.screen === 'records' || historyOf(id).length){ ui.cmp = id; ui.cmpR = null; return ui.screen === 'records' ? render() : go('records'); }
     if(cur()){ ui.sel = id; return go('guide'); } return; }
