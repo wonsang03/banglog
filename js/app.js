@@ -29,13 +29,38 @@ function render(){
 // 자리만 잡아 둔 모의 사진을 한 장씩 채운다(화면이 멈추지 않게)
 function hydrate(){ clearTimeout(hydrate.t); const step = () => { const el = document.querySelector('img.lz'); if(!el) return; const [p, v, a] = el.dataset.art.split(',');
   el.src = PHOTO.url(+p, v, +a); el.classList.remove('lz'); hydrate.t = setTimeout(step, 16); }; hydrate.t = setTimeout(step, 30); }
-function go(s){ if(s !== 'camera') stopCam(); if(s === 'onboard'){ ui.ob = 0; ui.obFrom = 0; }
+function go(s, how){ if(s !== 'camera') stopCam(); if(s === 'onboard'){ ui.ob = 0; ui.obFrom = 0; }
   // 방 전체 찍기는 들어올 때마다 처음부터, 나가면 회전을 멈추고 파노라마를 비운다
   if(s === 'scan'){ if(ui.screen !== 'scan') ui.scan = 0; } else { scanStop(); ROOM.spinFree(); }
-  closeModal(); ui.screen = s; render(); }
+  const from = ui.screen; closeModal(); ui.screen = s; render(); record(from, how); }
+
+// ── 화면 기록: 휴대폰 뒤로 가기(버튼·가장자리 스와이프)로 이전 화면, 창이 열려 있으면 창부터 닫는다.
+// 화면 순서는 앱이 NAV.stack으로 직접 관리하고, 브라우저 기록에는 뒤로 가기를 받아 낼 칸(guard) 하나만 둔다.
+// history.back()을 앱이 부르지 않으므로 비동기 이동이 겹쳐 순서가 꼬일 일이 없다.
+const TAB_ROOTS = ['home', 'records', 'checkup', 'export'];
+const NAV = {stack:[], guard:false};
+function armGuard(){ if(NAV.guard) return; NAV.guard = true; history.pushState({app:'guard'}, ''); }
+function record(from, how, s = ui.screen){
+  if(how === 'pop' || !NAV.stack.length) return;
+  const st = NAV.stack, top = st.length - 1;
+  // 아래 탭끼리 이동, 같은 화면 다시 그리기, 온보딩에서 나가기는 쌓지 않고 바꾼다
+  if(how === 'replace' || from === s || from === 'onboard' || (TAB_ROOTS.includes(from) && TAB_ROOTS.includes(s))) st[top] = s;
+  // 바로 전 화면으로 돌아가는 이동(촬영 → 안내 등)은 쌓지 않고 되돌린다
+  else if(top > 0 && st[top - 1] === s) st.pop();
+  else st.push(s);
+  if(st.length > 1) armGuard();
+}
+window.addEventListener('popstate', e => {
+  if(e.state && e.state.app === 'guard'){ NAV.guard = true; return; }   // 앞으로 가기로 guard 칸에 돌아온 경우
+  NAV.guard = false;
+  // 창이 열려 있으면 창만 닫는다
+  if($('#modal').classList.contains('open')){ closeModal(); armGuard(); return; }
+  if(NAV.stack.length > 1){ NAV.stack.pop(); go(NAV.stack[NAV.stack.length - 1], 'pop'); if(NAV.stack.length > 1) armGuard(); return; }
+  history.back();   // 첫 화면에서 뒤로 가기: 원래대로 사이트를 떠난다
+});
 
 // ── 모달 시트
-function openModal(html){ const m = $('#modal'); m.innerHTML = `<div class="scrim" data-act="closeModal"></div><div class="panel" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`; m.classList.add('open'); m.setAttribute('aria-hidden', 'false'); m.querySelector('.panel').focus(); }
+function openModal(html){ armGuard(); const m = $('#modal'); m.innerHTML = `<div class="scrim" data-act="closeModal"></div><div class="panel" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`; m.classList.add('open'); m.setAttribute('aria-hidden', 'false'); m.querySelector('.panel').focus(); }
 function closeModal(){ const m = $('#modal'); if(!m.classList.contains('open')) return; m.classList.remove('open'); m.setAttribute('aria-hidden', 'true'); m.innerHTML = ''; }
 const confirmSheet = left => `<div class="handle"></div><h2 class="title">아직 ${left.length}곳을 찍지 않았어요</h2><p class="sub mt-8">${left.map(id => `${id}. ${P(id).name}`).join(', ')}</p>
   <div class="note accent mt-16">${icon('info')}<span>찍지 않은 자리는 퇴실 때 근거가 없을 수 있어요. 놓치기 쉬운 곳을 한 번 더 확인해 주세요.</span></div>
@@ -186,4 +211,7 @@ window.addEventListener('deviceorientation', e => { const el = $('#level'); if(!
   el.style.setProperty('--r', `${(-e.gamma).toFixed(1)}deg`); el.classList.toggle('ok', Math.abs(e.gamma) < 2.5); });
 
 render();
+// 첫 화면을 기록의 시작으로 삼는다(새로고침해서 guard 칸 위에 있다면 그대로 이어 쓴다)
+NAV.stack = [ui.screen];
+if(history.state && history.state.app === 'guard') NAV.guard = true; else history.replaceState({app:'root'}, '');
 setTimeout(() => ROOM.warm(), 900);
