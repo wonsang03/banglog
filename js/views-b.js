@@ -70,8 +70,9 @@ VIEWS.records = () => {
     <div class="pinstrip" id="pinstrip" data-keep="pinstrip" role="tablist" aria-label="핀 고르기">${POINTS.map(q => { const h = historyOf(q.id), l = h[h.length - 1];
     return `<button class="pin-card${q.id === pid ? ' on' : ''}" role="tab" aria-selected="${q.id === pid}" aria-label="${q.id}번 ${q.name}${l ? '' : ', 아직 찍지 않음'}" data-pin="${q.id}"><span class="pin-card-ph">${l ? lazyImg(l.shot) : icon('camera')}<span class="pnum sm ${q.hid ? 'hid' : ''}">${q.id}</span></span><b>${q.name}</b></button>`; }).join('')}</div>`;
   const cmp = rows.length >= 2
-    ? `<div class="compare" id="cmp" style="--x:50%"><img alt="${TYPE[b.s.type]} 때 사진" src="${imgOf(b.shot)}"><img class="before" alt="${TYPE[a.s.type]} 때 사진" src="${imgOf(a.shot)}"><i class="knob"></i>
-        <input type="range" min="0" max="100" value="50" aria-label="${TYPE[a.s.type]} 사진과 ${TYPE[b.s.type]} 사진 비교"><span class="lb l">${TYPE[a.s.type]}</span><span class="lb r">${TYPE[b.s.type]}</span></div>`
+    ? `<div class="compare" id="cmp" style="--x:50%"><div class="cmp-layer"><img alt="${TYPE[b.s.type]} 때 사진" src="${imgOf(b.shot)}"></div><div class="cmp-layer before"><img alt="${TYPE[a.s.type]} 때 사진" src="${imgOf(a.shot)}"></div><i class="knob"></i>
+        <input type="range" min="0" max="100" value="50" aria-label="${TYPE[a.s.type]} 사진과 ${TYPE[b.s.type]} 사진 비교"><span class="lb l">${TYPE[a.s.type]}</span><span class="lb r">${TYPE[b.s.type]}</span>
+        <button class="cmp-reset" type="button">원래 크기</button></div>`
     : rows.length ? `<div class="compare single"><img alt="${TYPE[a.s.type]} 때 사진" src="${imgOf(a.shot)}"><span class="lb l">${TYPE[a.s.type]}</span></div>`
     : `<div class="card">${empty('image', '이 핀은 아직 찍지 않았어요', '도면이나 아래 사진 줄에서 다른 핀을 골라 보세요.')}</div>`;
   const vs = rows.length >= 2 ? `<div class="vs"><div class="vs-side"><span class="cap">기준</span><b>${TYPE[a.s.type]}</b><span class="cap num">${fmtM(a.shot.ts)}</span></div>
@@ -82,7 +83,7 @@ VIEWS.records = () => {
     ${map}
     <div class="row between mt-24"><div><p class="cap">${p.id}번 핀, ${p.hid ? '놓치기 쉬운 곳' : '방 전체를 덮는 자리'}</p><h2 class="title">${p.name}</h2></div><span class="chip">${rows.length}번 찍음</span></div>
     <div class="mt-12">${cmp}</div>${vs}
-    ${rows.length >= 2 ? '<p class="cap mt-12">같은 핀에서 같은 구도로 찍은 사진이에요. 손잡이를 밀어 달라진 곳을 찾아보세요.</p>' : ''}
+    ${rows.length >= 2 ? '<p class="cap mt-12">같은 핀에서 같은 구도로 찍은 사진이에요. 사진을 좌우로 밀어 비교하고, 두 손가락으로 벌리거나 두 번 눌러 확대해 보세요.</p>' : ''}
     ${pins}
     ${closes.length ? `<div class="sec-title"><h2>가까이 찍은 사진</h2><span class="cap">${closes.length}장</span></div><div class="strip">${closes.map(r => `<div class="strip-item"><span class="strip-ph">${lazyImg(r.close)}</span><b>${TYPE[r.s.type]}</b><span class="cap num">${fmtS(r.close.ts)}</span></div>`).join('')}</div>` : ''}
     ${rows.length ? `<div class="sec-title"><h2>시점별 기록</h2></div><ol class="tl">${rows.slice().reverse().map(r => `<li class="tl-row static"><span class="tl-ph">${lazyImg(r.shot)}</span><span class="grow"><b class="head">${TYPE[r.s.type]}</b><span class="cap num">촬영 ${fmt(r.shot.ts)}</span><span class="cap num">${r.shot.no}</span></span><span class="chip chip-ok">${icon('shield')}보관됨</span></li>`).join('')}</ol>` : ''}
@@ -98,6 +99,7 @@ function recAfter(changed, key){
   const c = document.querySelector('#view .compare');
   if(c && !changed && recAfter.key !== key) c.classList.add('swap');
   recAfter.key = key;
+  bindCompare($('#cmp'), key);
 }
 
 // ── 같은 자리 다시 찍기: 정기 점검·계약 연장·퇴실은 모든 핀, 수리 요청은 고른 핀만
