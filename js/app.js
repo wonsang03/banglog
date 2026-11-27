@@ -173,8 +173,11 @@ const ACT = {
 
 // ── 이벤트
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-go],[data-act],[data-shoot],[data-pid],[data-pin],[data-pick],[data-ob],[data-reason],[data-chk],[data-cmpr],[data-scope],[data-ex]');
+  let t = e.target.closest('[data-go],[data-act],[data-shoot],[data-pid],[data-pin],[data-pick],[data-ob],[data-reason],[data-chk],[data-cmpr],[data-scope],[data-ex]');
+  // 도면의 빈 곳을 눌렀다면 가까운 핀을 고른 것으로 본다
+  if(!t){ const svg = e.target.closest && e.target.closest('svg.plan'); t = svg && nearestPin(svg, e.clientX, e.clientY); }
   if(!t || t.disabled) return; const d = t.dataset;
+  if(d.pid || d.pin) buzz(8);
   if(d.act) return ACT[d.act] && ACT[d.act](t, e);
   if(d.shoot){ ui.pid = ui.sel = +d.shoot; ui.step = 'wide'; ui.pending = null; ui.sealed = null; return go('camera'); }
   if(d.pin){ const id = +d.pin; if(ui.screen === 'records' || historyOf(id).length){ ui.cmp = id; ui.cmpR = null; return ui.screen === 'records' ? render() : go('records'); }
