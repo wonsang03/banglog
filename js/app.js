@@ -42,20 +42,31 @@ const NAV = {stack:[], guard:false};
 function armGuard(){ if(NAV.guard) return; NAV.guard = true; history.pushState({app:'guard'}, ''); }
 function record(from, how, s = ui.screen){
   if(how === 'pop' || !NAV.stack.length) return;
-  const st = NAV.stack, top = st.length - 1;
-  // 아래 탭끼리 이동, 같은 화면 다시 그리기, 온보딩에서 나가기는 쌓지 않고 바꾼다
-  if(how === 'replace' || from === s || from === 'onboard' || (TAB_ROOTS.includes(from) && TAB_ROOTS.includes(s))) st[top] = s;
-  // 바로 전 화면으로 돌아가는 이동(촬영 → 안내 등)은 쌓지 않고 되돌린다
-  else if(top > 0 && st[top - 1] === s) st.pop();
+  let st = NAV.stack;
+  if(how === 'replace' || from === s) st[st.length - 1] = s;
+  // 아래 탭과 촬영 완료는 홈 바로 위에 하나만 둔다(탭끼리 오가도 쌓이지 않고, 뒤로 가면 홈)
+  else if(TAB_ROOTS.includes(s) || s === 'done') st = s === 'home' ? ['home'] : ['home', s];
+  // 이미 있는 화면으로 가면 그 위를 걷어 낸다(촬영 → 안내처럼 돌아가는 이동이 쌓이지 않게)
+  else if(st.includes(s)) st.length = st.lastIndexOf(s) + 1;
+  // 온보딩은 기록에 남기지 않고 바꾼다
+  else if(from === 'onboard') st[st.length - 1] = s;
   else st.push(s);
+  // 맨 아래는 늘 홈(처음 실행에서 온보딩 → 방 전체 찍기로 와도 뒤로 가면 홈). 온보딩 화면 자체는 예외
+  if(st[0] !== 'home' && s !== 'onboard') st.unshift('home');
+  NAV.stack = st;
   if(st.length > 1) armGuard();
 }
+// 기록을 비운 뒤라 다시 그릴 수 없는 화면(세션 없는 카메라·촬영 완료)은 뒤로 가기에서 건너뛴다
+const canShow = s => s === 'camera' ? !!cur() : s === 'done' ? !!(S.sessions.find(x => x.id === ui.doneId) || sorted().slice(-1)[0]) : true;
 window.addEventListener('popstate', e => {
   if(e.state && e.state.app === 'guard'){ NAV.guard = true; return; }   // 앞으로 가기로 guard 칸에 돌아온 경우
   NAV.guard = false;
   // 창이 열려 있으면 창만 닫는다
   if($('#modal').classList.contains('open')){ closeModal(); armGuard(); return; }
-  if(NAV.stack.length > 1){ NAV.stack.pop(); go(NAV.stack[NAV.stack.length - 1], 'pop'); if(NAV.stack.length > 1) armGuard(); return; }
+  if(NAV.stack.length > 1){
+    NAV.stack.pop(); while(NAV.stack.length > 1 && !canShow(NAV.stack[NAV.stack.length - 1])) NAV.stack.pop();
+    go(NAV.stack[NAV.stack.length - 1], 'pop'); if(NAV.stack.length > 1) armGuard(); return;
+  }
   history.back();   // 첫 화면에서 뒤로 가기: 원래대로 사이트를 떠난다
 });
 
