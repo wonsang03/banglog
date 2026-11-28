@@ -55,8 +55,17 @@ function bindCompare(el, key){
     if(!pts.size){ mode = null; start = null; }
   };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
-  // 휠: 위로 굴리면 확대. 원래 크기에서 아래로 굴리면 가로채지 않고 화면을 스크롤한다
-  el.addEventListener('wheel', e => { if(e.deltaY > 0 && z.s <= 1.001) return; e.preventDefault(); zoomAt(z.s * Math.exp(-e.deltaY * .0015), ...local(e.clientX, e.clientY)); }, {passive:false});
+  // 휠: 그냥 굴리면 화면 스크롤(사진 위에서도 막지 않는다). Ctrl/⌘+휠(터치패드 두 손가락 벌리기)은 커서 기준 확대.
+  // 확대한 동안에는 휠로 사진을 옮기고, 끝에 닿으면 다시 화면이 스크롤되게 넘긴다. 마우스는 두 번 클릭으로도 확대
+  el.addEventListener('wheel', e => {
+    if(e.ctrlKey || e.metaKey){ e.preventDefault(); zoomAt(z.s * Math.exp(-e.deltaY * .004), ...local(e.clientX, e.clientY)); return; }
+    if(z.s <= 1.001) return;
+    const k = el.offsetWidth / (box().width || el.offsetWidth || 1), tx0 = z.tx, ty0 = z.ty;
+    z.tx -= e.deltaX * k; z.ty -= e.deltaY * k; clampT();
+    if(z.tx !== tx0 || z.ty !== ty0){ e.preventDefault(); apply(); }
+  }, {passive:false});
+  // 두 손가락은 확대·이동에 쓴다. touch-action:pan-y라도 두 손가락 세로 이동을 브라우저가 스크롤로 가져가지 않게 막는다(한 손가락 세로 스크롤은 그대로)
+  el.addEventListener('touchmove', e => { if(e.touches && e.touches.length > 1 && e.cancelable) e.preventDefault(); }, {passive:false});
   const rs = el.querySelector('.cmp-reset'); if(rs) rs.addEventListener('click', ev => { ev.stopPropagation(); unzoom(); });
 }
 
