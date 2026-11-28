@@ -60,7 +60,7 @@ window.addEventListener('popstate', e => {
 });
 
 // ── 모달 시트
-function openModal(html){ armGuard(); const m = $('#modal'); m.innerHTML = `<div class="scrim" data-act="closeModal"></div><div class="panel" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`; m.classList.add('open'); m.setAttribute('aria-hidden', 'false'); m.querySelector('.panel').focus(); }
+function openModal(html){ armGuard(); const m = $('#modal'); m.innerHTML = `<div class="scrim" data-act="closeModal"></div><div class="panel" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`; m.classList.add('open'); m.setAttribute('aria-hidden', 'false'); m.querySelector('.panel').focus(); bindSheetDrag(m.querySelector('.panel'), closeModal); }
 function closeModal(){ const m = $('#modal'); if(!m.classList.contains('open')) return; m.classList.remove('open'); m.setAttribute('aria-hidden', 'true'); m.innerHTML = ''; }
 const confirmSheet = left => `<div class="handle"></div><h2 class="title">아직 ${left.length}곳을 찍지 않았어요</h2><p class="sub mt-8">${left.map(id => `${id}. ${P(id).name}`).join(', ')}</p>
   <div class="note accent mt-16">${icon('info')}<span>찍지 않은 자리는 퇴실 때 근거가 없을 수 있어요. 놓치기 쉬운 곳을 한 번 더 확인해 주세요.</span></div>

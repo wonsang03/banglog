@@ -191,12 +191,16 @@ VIEWS.guide = () => {
          <figure class="ex"><img alt="${p.name} ${ref ? '입주 때 사진' : '예시 구도'}" src="${ref ? imgOf(ref) : PHOTO.url(p.id, 'wide', 0)}"><figcaption>${ref ? '입주 때' : '예시'}</figcaption></figure></div>
        <p class="why mt-12">${again ? '입주 때와 같은 자리, 같은 방향으로 찍어요. 카메라에서 입주 사진을 겹쳐 보여 드려요.' : p.why}</p>
        <div class="row mt-16"><button class="btn btn-ghost" data-act="skip" ${dn ? 'disabled' : ''}>나중에</button><button class="btn btn-accent grow" data-shoot="${p.id}">${icon('camera')}${dn ? '다시 찍기' : '이 자리에서 찍기'}</button></div>`;
-  return {bar:backBar(`${TYPE[ses.type]} 촬영`, 'home', allDone ? '' : `<button class="btn-text" data-act="finish">마치기</button>`), tabs:false, full:true, html:`<div class="guide">
+  // 안내 창을 좌우로 밀면 이번 촬영의 핀 순서대로 이전·다음 핀
+  const slide = ui.slide > 0 ? ' in-r' : ui.slide < 0 ? ' in-l' : '';
+  const canGo = dir => { const i = ids.indexOf(ui.sel); return !allDone && i >= 0 && i + dir >= 0 && i + dir < ids.length; };
+  const after = () => { ui.slide = 0; bindGuideSwipe($('.g-sheet'), dir => { ui.sel = ids[ids.indexOf(ui.sel) + dir]; ui.slide = dir; buzz(8); render(); }, canGo); };
+  return {bar:backBar(`${TYPE[ses.type]} 촬영`, 'home', allDone ? '' : `<button class="btn-text" data-act="finish">마치기</button>`), tabs:false, full:true, after, html:`<div class="guide">
     <div class="g-head"><div class="row between"><p class="head num">${k}<span class="t-3"> / ${ids.length}</span></p><button class="chip ${allDone ? 'chip-ok' : 'chip-accent'}" data-act="list" aria-label="핀 목록 보기">${allDone ? '모두 찍었어요' : `남은 핀 ${left.length}`}${icon('chevR')}</button></div>
       <div class="segbar mt-8" style="--n:${ids.length}">${ids.map(id => `<i class="${isDone(ses, id) ? 'done' : id === ui.sel ? 'now' : skipped.includes(id) ? 'skip' : ''}"></i>`).join('')}</div></div>
     <div class="g-plan">${planSVG({session:ses, sel:allDone ? null : ui.sel, ids, interactive:true})}</div>
     ${planLegend()}
-    <div class="g-sheet"><div class="handle"></div>${sheet}</div></div>`};
+    <div class="g-sheet"><div class="handle"></div><div class="g-body${slide}" id="gBody">${sheet}</div></div></div>`};
 };
 
 // 핀 목록(모달 시트)

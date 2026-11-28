@@ -58,6 +58,44 @@ function bindCompare(el, key){
   const rs = el.querySelector('.cmp-reset'); if(rs) rs.addEventListener('click', ev => { ev.stopPropagation(); unzoom(); });
 }
 
+// 아래에서 올라오는 창: 손잡이(창 위쪽 전체 폭 40px)를 아래로 끌면 따라 내려오고, 충분히 내리거나 빠르게 내리면 닫힌다
+function bindSheetDrag(panel, onClose){
+  const h = panel && panel.querySelector('.handle'); if(!h || panel.dataset.b) return; panel.dataset.b = 1;
+  const scrim = panel.parentElement && panel.parentElement.querySelector('.scrim'); let s = null;
+  h.addEventListener('pointerdown', e => { s = {y:e.clientY, t:performance.now(), id:e.pointerId, dy:0}; try{ h.setPointerCapture(e.pointerId); }catch(_){}
+    panel.style.animation = 'none'; panel.style.transition = 'none'; });
+  h.addEventListener('pointermove', e => { if(!s || e.pointerId !== s.id) return; s.dy = Math.max(0, e.clientY - s.y);
+    panel.style.transform = `translateY(${s.dy}px)`; if(scrim) scrim.style.opacity = String(Math.max(0, 1 - s.dy / (panel.offsetHeight || 1))); });
+  const end = e => { if(!s || e.pointerId !== s.id) return; const dy = s.dy, v = dy / Math.max(1, performance.now() - s.t); s = null;
+    panel.style.transition = 'transform .2s var(--ease)';
+    if(dy > 100 || (v > .5 && dy > 20)){ panel.style.transform = 'translateY(100%)'; buzz(8); setTimeout(onClose, 180); }
+    else { panel.style.transform = ''; if(scrim) scrim.style.opacity = ''; } };
+  h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+}
+
+// 촬영 안내 창: 좌우로 밀면 이전·다음 핀. 끄는 동안 내용이 손가락을 따라오고, 넘길 핀이 없으면 1/3만 움직인다
+let lastSwipe = 0;
+// 스와이프 직후의 click은 무시한다. 넘긴 뒤 새로 그린 창의 버튼에 click이 떨어질 수 있어서 문서 전체에서 막는다
+document.addEventListener('click', e => { if(performance.now() - lastSwipe < 350){ e.stopPropagation(); e.preventDefault(); } }, true);
+function bindGuideSwipe(el, onSwipe, canGo = () => true){
+  if(!el || el.dataset.b) return; el.dataset.b = 1;
+  const body = el.querySelector('#gBody'); let s = null;
+  el.addEventListener('pointerdown', e => { if(e.pointerType === 'mouse' && e.button !== 0) return; s = {x:e.clientX, y:e.clientY, id:e.pointerId, h:false}; });
+  el.addEventListener('pointermove', e => {
+    if(!s || e.pointerId !== s.id) return; const dx = e.clientX - s.x, dy = e.clientY - s.y;
+    if(!s.h){
+      if(Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.5){ s.h = true; try{ el.setPointerCapture(e.pointerId); }catch(_){} if(body){ body.style.animation = 'none'; body.style.transition = 'none'; } }
+      else { if(Math.abs(dy) > 10) s = null; return; }
+    }
+    if(body) body.style.transform = `translateX(${canGo(dx < 0 ? 1 : -1) ? dx : dx / 3}px)`;
+  });
+  const end = e => { if(!s || e.pointerId !== s.id) return; const st = s; s = null; if(!st.h) return;
+    const dx = e.clientX - st.x, dy = e.clientY - st.y, dir = dx < 0 ? 1 : -1; lastSwipe = performance.now();
+    if(Math.abs(dx) >= 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && canGo(dir)) onSwipe(dir);
+    else if(body){ body.style.transition = 'transform .25s var(--ease)'; body.style.transform = ''; } };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+}
+
 // 도면 핀은 작아서 손가락으로 정확히 맞히기 어렵다. 누른 곳에서 maxPx 안에 있는 가장 가까운 핀을 돌려준다
 function nearestPin(svg, x, y, maxPx = 30){
   let best = null, bd = maxPx;

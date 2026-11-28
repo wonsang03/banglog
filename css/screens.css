@@ -167,7 +167,12 @@ button.chip svg{width:13px;height:13px;margin-right:-3px}
 .g-plan{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px 24px 0}
 .g-plan .plan{height:100%;width:auto;max-width:100%}
 .guide .legend{padding:8px 20px 0;justify-content:center}
-.g-sheet{flex:none;margin-top:12px;background:var(--surface);border-radius:30px 30px 0 0;padding:10px 20px calc(10px + var(--safe-bottom));box-shadow:0 -12px 40px rgba(17,19,24,.08)}
+.g-sheet{flex:none;margin-top:12px;background:var(--surface);border-radius:30px 30px 0 0;padding:10px 20px calc(10px + var(--safe-bottom));box-shadow:0 -12px 40px rgba(17,19,24,.08);touch-action:pan-y;overflow:hidden}
+/* 좌우로 넘긴 핀의 내용이 민 방향에서 들어온다 */
+.g-body.in-r{animation:slideR .32s var(--ease) both}
+.g-body.in-l{animation:slideL .32s var(--ease) both}
+@keyframes slideR{from{opacity:.2;transform:translateX(48px)}}
+@keyframes slideL{from{opacity:.2;transform:translateX(-48px)}}
 .facts{display:grid;gap:10px}
 .fact{display:flex;gap:12px;align-items:flex-start}
 .fact>svg{width:20px;height:20px;flex:none;margin-top:13px;color:var(--ink-2)}
