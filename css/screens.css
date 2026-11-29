@@ -128,7 +128,7 @@ button.chip svg{width:13px;height:13px;margin-right:-3px}
 .hero-body{padding:20px 20px 22px}
 .cell.static{cursor:default}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{display:flex;flex-direction:column;align-items:flex-start;padding:16px;border:0;border-radius:22px;background:var(--surface);box-shadow:var(--sh-1);text-align:left;cursor:pointer;min-height:122px;transition:transform .2s var(--ease)}
+.tile{display:flex;flex-direction:column;align-items:flex-start;padding:16px;border:0;border-radius:22px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);text-align:left;cursor:pointer;min-height:122px;transition:transform .2s var(--ease)}
 .tile:active{transform:scale(.97)}
 .tile svg{width:24px;height:24px;color:var(--ink)}
 .tile b{font-size:15.5px;font-weight:680;letter-spacing:-.025em;margin-top:auto;padding-top:16px}
@@ -202,7 +202,7 @@ button.chip svg{width:13px;height:13px;margin-right:-3px}
 .done-ic{width:50px;height:50px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;flex:none}
 .done-ic svg{width:26px;height:26px;stroke-width:2.6}
 .start{padding-top:4px}
-.start-plan{background:var(--surface);border-radius:28px;box-shadow:var(--sh-1);padding:20px}
+.start-plan{background:var(--surface);border-radius:28px;box-shadow:inset 0 0 0 1px var(--line);padding:20px}
 .start-plan .plan{height:300px;width:auto;margin:0 auto}
 .pnum{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--accent);color:#fff;font-weight:700;font-size:13px}
 .pnum.hid{background:var(--surface);color:var(--accent);border:1.6px dashed var(--accent)}
@@ -261,7 +261,7 @@ button.chip svg{width:13px;height:13px;margin-right:-3px}
 /* ── 촬영 완료 ───────────────────────── */
 .fin{text-align:center;padding-top:20px}
 .done-seal{width:118px;margin:8px auto 0;color:var(--ok);transform:rotate(-10deg);animation:stamp .7s cubic-bezier(.2,1.6,.4,1) .15s both}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-radius:24px;box-shadow:var(--sh-1);padding:18px 4px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-radius:24px;box-shadow:inset 0 0 0 1px var(--line);padding:18px 4px}
 .stats div{display:flex;flex-direction:column;align-items:center;gap:2px}
 .stats div+div{border-left:1px solid var(--line)}
 .stats b{font-size:27px;font-weight:760;letter-spacing:-.03em}
@@ -309,8 +309,8 @@ button.chip svg{width:13px;height:13px;margin-right:-3px}
 @keyframes sweepX{0%,100%{--x:24%}50%{--x:76%}}
 .cmp-meta{display:flex;justify-content:space-between;margin-top:10px;font-size:12.5px;color:var(--ink-3);font-weight:550}
 .tl{display:flex;flex-direction:column;gap:10px}
-.tl-row{display:flex;align-items:center;gap:14px;width:100%;padding:12px;border:0;text-align:left;background:var(--surface);border-radius:22px;box-shadow:var(--sh-1);cursor:pointer;transition:box-shadow .2s}
-.tl-row.on{box-shadow:0 0 0 2px var(--ink),var(--sh-1)}
+.tl-row{display:flex;align-items:center;gap:14px;width:100%;padding:12px;border:0;text-align:left;background:var(--surface);border-radius:22px;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;transition:box-shadow .2s}
+.tl-row.on{box-shadow:inset 0 0 0 2px var(--ink)}
 .tl-row[disabled]{cursor:default}
 .tl-row .grow{display:flex;flex-direction:column;gap:1px}
 .tl-row>img{width:66px;height:88px;border-radius:14px;object-fit:cover;flex:none}
@@ -407,7 +407,7 @@ img.lz{background:linear-gradient(100deg,var(--surface-3) 40%,var(--surface-2) 5
 .lease-node.l b,.lease-node.l em{transform:translateX(-7px)}
 .lease-node.r b,.lease-node.r em{transform:translateX(calc(-100% + 7px))}
 .lease-now{position:absolute;top:40px;width:3px;height:18px;margin-left:-1.5px;border-radius:2px;background:var(--accent);box-shadow:0 0 0 2px var(--surface)}
-.strip{display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:2px 20px 8px;scroll-snap-type:x proximity;scrollbar-width:none}
+.strip{display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:2px 20px 8px;scroll-snap-type:x proximity;scroll-padding-inline:20px;scrollbar-width:none}
 .strip::-webkit-scrollbar{display:none}
 .strip-item{flex:0 0 112px;scroll-snap-align:start;display:flex;flex-direction:column;gap:1px;border:0;background:none;padding:0;text-align:left;color:inherit;cursor:pointer}
 div.strip-item{cursor:default}
@@ -424,7 +424,7 @@ div.strip-item{cursor:default}
 .rec-map-hd svg{width:19px;height:19px;color:var(--ink-2)}
 .rec-map .plan{height:272px;width:auto;max-width:100%;margin:0 auto}
 .compare.swap img{animation:fade .35s ease both}
-.pinstrip{position:relative;display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:6px 20px 10px;scrollbar-width:none}
+.pinstrip{position:relative;display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:6px 20px 10px;scroll-padding-inline:20px;scrollbar-width:none}
 .pinstrip::-webkit-scrollbar{display:none}
 .pin-card{flex:0 0 86px;display:flex;flex-direction:column;gap:8px;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
 .pin-card-ph{position:relative;display:grid;place-items:center;width:86px;aspect-ratio:3/4;border-radius:15px;overflow:hidden;background:var(--surface-3);color:var(--ink-3);box-shadow:var(--sh-1);opacity:.7;transition:opacity .2s,box-shadow .2s}
