@@ -234,6 +234,8 @@ $('#introNav').addEventListener('click', e => {
 window.addEventListener('deviceorientation', e => { const el = $('#level'); if(!el || e.gamma == null) return; el.classList.add('show');
   el.style.setProperty('--r', `${(-e.gamma).toFixed(1)}deg`); el.classList.toggle('ok', Math.abs(e.gamma) < 2.5); });
 
+// 컴퓨터 화면 소개의 흐름 아이콘은 앱과 같은 아이콘을 쓴다
+document.querySelectorAll('.intro [data-ic]').forEach(el => { el.innerHTML = icon(el.dataset.ic); });
 render();
 // 첫 화면을 기록의 시작으로 삼는다(새로고침해서 guard 칸 위에 있다면 그대로 이어 쓴다)
 NAV.stack = [ui.screen];
