@@ -99,7 +99,8 @@ function recAfter(changed, key){
   const c = document.querySelector('#view .compare');
   if(c && !changed && recAfter.key !== key) c.classList.add('swap');
   recAfter.key = key;
-  bindCompare($('#cmp'), key);
+  // 비교 사진이 없는 핀(사진 1장뿐)을 거치면 확대 상태를 비워, 돌아왔을 때 원래 크기로 보이게
+  const cmp = $('#cmp'); if(cmp) bindCompare(cmp, key); else ui.cz = undefined;
 }
 
 // ── 같은 자리 다시 찍기: 정기 점검·계약 연장·퇴실은 모든 핀, 수리 요청은 고른 핀만

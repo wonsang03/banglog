@@ -10,7 +10,7 @@ button.chip svg{width:13px;height:13px;margin-right:-3px}
 .foot{margin:24px 4px 0;line-height:1.7}
 
 /* ── 도면 ───────────────────────── */
-.plan{display:block;width:100%;height:auto;overflow:visible}
+.plan{display:block;width:100%;height:auto;overflow:visible;touch-action:manipulation}
 .pl-floor{fill:var(--floor)}
 .pl-furn rect,.pl-furn circle{fill:var(--furn);stroke:var(--line-2);stroke-width:1}
 .pl-furn .pl-in{fill:var(--surface)}
@@ -98,6 +98,7 @@ button.chip svg{width:13px;height:13px;margin-right:-3px}
 .ob-foot{padding:10px 24px calc(16px + var(--safe-bottom))}
 /* 단계 점: 줄 전체가 하나의 버튼(높이 44px). 지금 점의 오른쪽을 누르면 다음, 왼쪽은 이전 */
 .ob-dots{appearance:none;border:0;background:none;display:flex;gap:6px;justify-content:center;align-items:center;height:44px;min-width:160px;padding:0 16px;margin:-14px auto -5px;cursor:pointer}
+.ob-dots[disabled]{cursor:default}
 .ob-dots i{display:block;width:7px;height:7px;border-radius:4px;background:var(--line-2);transition:width .4s var(--ease),background .4s}
 .ob-dots i.on{width:24px;background:var(--ink)}
 .ob-later{display:block;margin:4px auto 0}

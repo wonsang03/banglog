@@ -36,10 +36,13 @@ function go(s, how){ if(s !== 'camera') stopCam(); if(s === 'onboard'){ ui.ob = 
 
 // ── 화면 기록: 휴대폰 뒤로 가기(버튼·가장자리 스와이프)로 이전 화면, 창이 열려 있으면 창부터 닫는다.
 // 화면 순서는 앱이 NAV.stack으로 직접 관리하고, 브라우저 기록에는 뒤로 가기를 받아 낼 칸(guard) 하나만 둔다.
-// history.back()을 앱이 부르지 않으므로 비동기 이동이 겹쳐 순서가 꼬일 일이 없다.
+// 앱이 history.back()을 부르는 건 홈으로 돌아와 guard 칸이 필요 없어졌을 때(disarmGuard)뿐이고,
+// 그 뒤로 가기가 끝나기 전에 들어온 guard 요청은 미뤘다가 처리해 순서가 꼬이지 않게 한다.
 const TAB_ROOTS = ['home', 'records', 'checkup', 'export'];
-const NAV = {stack:[], guard:false};
-function armGuard(){ if(NAV.guard) return; NAV.guard = true; history.pushState({app:'guard'}, ''); }
+const NAV = {stack:[], guard:false, skipPop:0, pendingArm:false};
+function armGuard(){ if(NAV.guard) return; NAV.guard = true; if(NAV.skipPop) NAV.pendingArm = true; else history.pushState({app:'guard'}, ''); }
+// 홈 하나만 남았는데 guard 칸이 남아 있으면 거둔다(안 그러면 다음 뒤로 가기가 한 번 헛돈다)
+function disarmGuard(){ if(!NAV.guard) return; NAV.guard = false; if(NAV.pendingArm){ NAV.pendingArm = false; return; } NAV.skipPop++; history.back(); }
 function record(from, how, s = ui.screen){
   if(how === 'pop' || !NAV.stack.length) return;
   let st = NAV.stack;
@@ -54,15 +57,17 @@ function record(from, how, s = ui.screen){
   // 맨 아래는 늘 홈(처음 실행에서 온보딩 → 방 전체 찍기로 와도 뒤로 가면 홈). 온보딩 화면 자체는 예외
   if(st[0] !== 'home' && s !== 'onboard') st.unshift('home');
   NAV.stack = st;
-  if(st.length > 1) armGuard();
+  if(st.length > 1) armGuard(); else disarmGuard();
 }
 // 기록을 비운 뒤라 다시 그릴 수 없는 화면(세션 없는 카메라·촬영 완료)은 뒤로 가기에서 건너뛴다
 const canShow = s => s === 'camera' ? !!cur() : s === 'done' ? !!(S.sessions.find(x => x.id === ui.doneId) || sorted().slice(-1)[0]) : true;
 window.addEventListener('popstate', e => {
+  // disarmGuard가 부른 뒤로 가기: 무시하고, 그사이 미뤄 둔 guard 요청이 있으면 이제 칸을 만든다
+  if(NAV.skipPop > 0){ NAV.skipPop--; if(!NAV.skipPop && NAV.pendingArm){ NAV.pendingArm = false; history.pushState({app:'guard'}, ''); } return; }
   if(e.state && e.state.app === 'guard'){ NAV.guard = true; return; }   // 앞으로 가기로 guard 칸에 돌아온 경우
   NAV.guard = false;
   // 창이 열려 있으면 창만 닫는다
-  if($('#modal').classList.contains('open')){ closeModal(); armGuard(); return; }
+  if($('#modal').classList.contains('open')){ closeModal(); if(NAV.stack.length > 1) armGuard(); return; }
   if(NAV.stack.length > 1){
     NAV.stack.pop(); while(NAV.stack.length > 1 && !canShow(NAV.stack[NAV.stack.length - 1])) NAV.stack.pop();
     go(NAV.stack[NAV.stack.length - 1], 'pop'); if(NAV.stack.length > 1) armGuard(); return;
@@ -72,7 +77,8 @@ window.addEventListener('popstate', e => {
 
 // ── 모달 시트
 function openModal(html){ armGuard(); const m = $('#modal'); m.innerHTML = `<div class="scrim" data-act="closeModal"></div><div class="panel" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`; m.classList.add('open'); m.setAttribute('aria-hidden', 'false'); m.querySelector('.panel').focus(); bindSheetDrag(m.querySelector('.panel'), closeModal); }
-function closeModal(){ const m = $('#modal'); if(!m.classList.contains('open')) return; m.classList.remove('open'); m.setAttribute('aria-hidden', 'true'); m.innerHTML = ''; }
+function closeModal(){ const m = $('#modal'); if(!m.classList.contains('open')) return; m.classList.remove('open'); m.setAttribute('aria-hidden', 'true'); m.innerHTML = '';
+  if(NAV.stack.length === 1) disarmGuard(); }
 const confirmSheet = left => `<div class="handle"></div><h2 class="title">아직 ${left.length}곳을 찍지 않았어요</h2><p class="sub mt-8">${left.map(id => `${id}. ${P(id).name}`).join(', ')}</p>
   <div class="note accent mt-16">${icon('info')}<span>찍지 않은 자리는 퇴실 때 근거가 없을 수 있어요. 놓치기 쉬운 곳을 한 번 더 확인해 주세요.</span></div>
   <button class="btn btn-block btn-accent mt-20" data-act="closeModal">계속 찍기</button><button class="btn-text btn-block mt-4" data-act="finishAnyway">이대로 마치기</button>`;
@@ -141,10 +147,8 @@ function bindSwipe(){
 // ── 동작
 const ACT = {
   obNext(){ ui.obFrom = ui.ob; ui.ob = Math.min(OB.length - 1, ui.ob + 1); render(); },
-  // 단계 점: 지금 점보다 오른쪽을 누르면 다음, 왼쪽을 누르면 이전 단계(휴대폰 페이지 점과 같은 방식)
-  obDot(t, e){ const on = t.querySelector('i.on'), r = on && on.getBoundingClientRect();
-    const dir = !e || !e.clientX || !r ? 1 : e.clientX < r.left + r.width / 2 ? -1 : 1, n = ui.ob + dir;
-    if(n >= 0 && n < OB.length){ ui.obFrom = ui.ob; ui.ob = n; render(); } },
+  // 단계 점: 어디를 눌러도 다음 단계(마지막 단계에서는 누를 수 없다). 이전 단계는 오른쪽으로 밀거나 ← 키
+  obDot(){ if(ui.ob < OB.length - 1){ ui.obFrom = ui.ob; ui.ob++; render(); } },
   obSkip(){ S.onboarded = true; saveState(); go('home'); },
   obStart(){ S.onboarded = true; saveState(); ui.scan = 0; go(S.scanned ? 'guide' : 'scan'); },
   scanStart(){ ui.scan = .01; ui.scanT0 = performance.now(); render(); scanStop(); scanNext(); },

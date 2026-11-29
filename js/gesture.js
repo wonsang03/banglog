@@ -20,12 +20,13 @@ function bindCompare(el, key){
   const zoomAt = (s, px, py) => { s = Math.min(4, Math.max(1, s)); const k = s / z.s; z.tx = px - (px - z.tx) * k; z.ty = py - (py - z.ty) * k; z.s = s; clampT(); apply(); };
   const setX = cx => { const r = box(), v = Math.min(100, Math.max(0, (cx - r.left) / r.width * 100)); el.style.setProperty('--x', v.toFixed(1) + '%'); if(inp) inp.value = Math.round(v); };
   apply();
-  const pts = new Map(); let mode = null, start = null, pinch = null, lastTap = null;
+  const pts = new Map(); let mode = null, start = null, pinch = null, lastTap = null, quietUntil = 0;
   el.addEventListener('pointerdown', e => {
     if(e.target.closest('.cmp-reset')) return;
     pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
     try{ el.setPointerCapture(e.pointerId); }catch(_){}
-    if(pts.size === 1){ mode = null; start = {x:e.clientX, y:e.clientY, t:performance.now()}; }
+    // 밀기가 취소되면 되돌릴 수 있게 처음 경계선 자리를 기억한다
+    if(pts.size === 1){ mode = null; start = {x:e.clientX, y:e.clientY, x0:el.style.getPropertyValue('--x'), v0:inp ? inp.value : null}; }
     else if(pts.size === 2){ const [a, b] = [...pts.values()], [mx, my] = local((a.x + b.x) / 2, (a.y + b.y) / 2); mode = 'pinch';
       pinch = {d:Math.hypot(a.x - b.x, a.y - b.y) || 1, s:z.s, tx:z.tx, ty:z.ty, mx, my}; }
   });
@@ -44,17 +45,21 @@ function bindCompare(el, key){
   });
   const end = e => {
     if(!pts.has(e.pointerId)) return; pts.delete(e.pointerId);
-    if(mode === 'pinch' || mode === 'done'){ mode = pts.size ? 'done' : null; if(!pts.size) start = null; if(z.s < 1.02) unzoom(); return; }
-    if(e.type === 'pointerup' && start && !mode){
-      const now = performance.now();
-      if(now - start.t < 300){
-        if(lastTap && now - lastTap.t < 300 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30){ if(z.s > 1.001) unzoom(); else zoomAt(2, ...local(e.clientX, e.clientY)); lastTap = null; }
-        else { setX(e.clientX); lastTap = {t:now, x:e.clientX, y:e.clientY}; }
-      }
-    }
+    // 끌기·두 손가락 직후에 따라오는 click은 톡으로 치지 않는다
+    if(mode === 'pinch' || mode === 'done'){ quietUntil = performance.now() + 350; mode = pts.size ? 'done' : null; if(!pts.size) start = null; if(z.s < 1.02) unzoom(); return; }
+    if(mode === 'x'){ quietUntil = performance.now() + 350;
+      // 브라우저가 스크롤로 가져갔다(pointercancel)면 경계선을 처음 자리로 되돌린다
+      if(e.type === 'pointercancel' && start){ el.style.setProperty('--x', start.x0); if(inp && start.v0 != null) inp.value = start.v0; } }
     if(!pts.size){ mode = null; start = null; }
   };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  // 톡과 두 번 톡은 click으로 판정한다. 빠르게 스크롤되는 화면을 멈추려고 친 톡에는 click이 오지 않아 경계선이 움직이지 않는다
+  el.addEventListener('click', e => {
+    if(e.target.closest('.cmp-reset') || performance.now() < quietUntil) return;
+    const now = performance.now();
+    if(lastTap && now - lastTap.t < 300 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30){ if(z.s > 1.001) unzoom(); else zoomAt(2, ...local(e.clientX, e.clientY)); lastTap = null; }
+    else { setX(e.clientX); lastTap = {t:now, x:e.clientX, y:e.clientY}; }
+  });
   // 휠: 그냥 굴리면 화면 스크롤(사진 위에서도 막지 않는다). Ctrl/⌘+휠(터치패드 두 손가락 벌리기)은 커서 기준 확대.
   // 확대한 동안에는 휠로 사진을 옮기고, 끝에 닿으면 다시 화면이 스크롤되게 넘긴다. 마우스는 두 번 클릭으로도 확대
   el.addEventListener('wheel', e => {
@@ -73,10 +78,11 @@ function bindCompare(el, key){
 function bindSheetDrag(panel, onClose){
   const h = panel && panel.querySelector('.handle'); if(!h || panel.dataset.b) return; panel.dataset.b = 1;
   const scrim = panel.parentElement && panel.parentElement.querySelector('.scrim'); let s = null;
-  h.addEventListener('pointerdown', e => { s = {y:e.clientY, t:performance.now(), id:e.pointerId, dy:0}; try{ h.setPointerCapture(e.pointerId); }catch(_){}
-    panel.style.animation = 'none'; panel.style.transition = 'none'; });
+  // k: 화면 px → 요소 px(컴퓨터 화면의 기기 프레임 zoom에서도 창이 마우스를 그대로 따라오게). 닫기 판정은 화면 px 기준
+  h.addEventListener('pointerdown', e => { s = {y:e.clientY, t:performance.now(), id:e.pointerId, dy:0, k:panel.offsetHeight / (panel.getBoundingClientRect().height || panel.offsetHeight || 1)};
+    try{ h.setPointerCapture(e.pointerId); }catch(_){} panel.style.animation = 'none'; panel.style.transition = 'none'; });
   h.addEventListener('pointermove', e => { if(!s || e.pointerId !== s.id) return; s.dy = Math.max(0, e.clientY - s.y);
-    panel.style.transform = `translateY(${s.dy}px)`; if(scrim) scrim.style.opacity = String(Math.max(0, 1 - s.dy / (panel.offsetHeight || 1))); });
+    panel.style.transform = `translateY(${s.dy * s.k}px)`; if(scrim) scrim.style.opacity = String(Math.max(0, 1 - s.dy * s.k / (panel.offsetHeight || 1))); });
   const end = e => { if(!s || e.pointerId !== s.id) return; const dy = s.dy, v = dy / Math.max(1, performance.now() - s.t); s = null;
     panel.style.transition = 'transform .2s var(--ease)';
     if(dy > 100 || (v > .5 && dy > 20)){ panel.style.transform = 'translateY(100%)'; buzz(8); setTimeout(onClose, 180); }
@@ -91,18 +97,20 @@ document.addEventListener('click', e => { if(performance.now() - lastSwipe < 350
 function bindGuideSwipe(el, onSwipe, canGo = () => true){
   if(!el || el.dataset.b) return; el.dataset.b = 1;
   const body = el.querySelector('#gBody'); let s = null;
-  el.addEventListener('pointerdown', e => { if(e.pointerType === 'mouse' && e.button !== 0) return; s = {x:e.clientX, y:e.clientY, id:e.pointerId, h:false}; });
+  el.addEventListener('pointerdown', e => { if(e.pointerType === 'mouse' && e.button !== 0) return;
+    s = {x:e.clientX, y:e.clientY, id:e.pointerId, h:false, k:el.offsetWidth / (el.getBoundingClientRect().width || el.offsetWidth || 1)}; });
   el.addEventListener('pointermove', e => {
     if(!s || e.pointerId !== s.id) return; const dx = e.clientX - s.x, dy = e.clientY - s.y;
     if(!s.h){
       if(Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.5){ s.h = true; try{ el.setPointerCapture(e.pointerId); }catch(_){} if(body){ body.style.animation = 'none'; body.style.transition = 'none'; } }
       else { if(Math.abs(dy) > 10) s = null; return; }
     }
-    if(body) body.style.transform = `translateX(${canGo(dx < 0 ? 1 : -1) ? dx : dx / 3}px)`;
+    if(body) body.style.transform = `translateX(${(canGo(dx < 0 ? 1 : -1) ? dx : dx / 3) * s.k}px)`;
   });
   const end = e => { if(!s || e.pointerId !== s.id) return; const st = s; s = null; if(!st.h) return;
     const dx = e.clientX - st.x, dy = e.clientY - st.y, dir = dx < 0 ? 1 : -1; lastSwipe = performance.now();
-    if(Math.abs(dx) >= 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && canGo(dir)) onSwipe(dir);
+    // 취소(pointercancel)는 좌표를 믿을 수 없어(Chrome은 0,0) 넘기지 않고 제자리로
+    if(e.type === 'pointerup' && Math.abs(dx) >= 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && canGo(dir)) onSwipe(dir);
     else if(body){ body.style.transition = 'transform .25s var(--ease)'; body.style.transform = ''; } };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
 }

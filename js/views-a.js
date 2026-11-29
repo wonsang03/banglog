@@ -26,7 +26,7 @@ VIEWS.onboard = () => {
         <div class="ob-copy"><h2 class="display">${s.t}</h2><p class="body t-2 mt-12">${s.d}</p></div></section>`).join('')}
     </div></div>
     <div class="ob-foot">
-      <button class="ob-dots" data-act="obDot" aria-label="안내 ${i + 1}/${OB.length}단계, 누르면 다음 단계">${OB.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</button>
+      <button class="ob-dots" data-act="obDot" ${i < OB.length - 1 ? `aria-label="안내 ${i + 1}/${OB.length}단계, 누르면 다음 단계"` : `aria-label="안내 ${i + 1}/${OB.length}단계" disabled`}>${OB.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</button>
       ${i < OB.length - 1 ? `<button class="btn btn-block" data-act="obNext">다음</button>` : `<button class="btn btn-block btn-accent" data-act="obStart">방 전체 찍기 시작</button>`}
       <button class="btn-text ob-later ${i < OB.length - 1 ? 'hide' : ''}" data-act="obSkip">먼저 둘러볼게요</button>
     </div></div>`,
