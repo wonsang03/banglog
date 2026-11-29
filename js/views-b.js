@@ -113,7 +113,7 @@ VIEWS.checkup = () => {
   const due = new Date(m.date); due.setFullYear(due.getFullYear() + 1); const days = Math.ceil((due - Date.now()) / 864e5);
   const n = ui.chk === 'all' ? ALL.length : ui.changed.size;
   return {bar:'<div class="ttl">다시 찍기</div>', large:true, tabs:true, html:`
-    <section class="card dday"><div class="row between top"><div><p class="cap">다음 정기 점검</p><p class="dday-num num">${days > 0 ? `D-${days}` : 'D-day'}</p><p class="sub">${fmtD(due.getTime())}${days <= 0 ? ', 같은 자리에서 다시 찍을 때가 됐어요' : ''}</p></div>
+    <section class="card dday"><div class="row between top"><div><p class="cap">다음 정기 점검</p><p class="dday-num num${days < 0 ? ' late' : ''}">${days > 0 ? `D-${days}` : days === 0 ? '오늘' : `D+${-days}`}</p><p class="sub">${fmtD(due.getTime())}${days > 0 ? '' : days === 0 ? ', 같은 자리에서 다시 찍을 때가 됐어요' : `, 정기 점검 시기가 ${-days}일 지났어요`}</p></div>
       <div class="row"><span class="cap">알림</span><button class="switch" role="switch" aria-checked="${S.remind}" aria-label="정기 점검 알림" data-act="remind"></button></div></div></section>
     <div class="sec-title"><h2>왜 다시 찍나요?</h2></div>
     <div class="group" role="radiogroup" aria-label="다시 찍는 이유">${Object.entries(REASONS).map(([k, [ic, t, d]]) => `<button class="cell" role="radio" aria-checked="${ui.reason === k}" data-reason="${k}"><span class="ico">${icon(ic)}</span><span class="grow"><b class="head">${t}</b><span class="cap" style="display:block">${d}</span></span><span class="radio"></span></button>`).join('')}</div>

@@ -41,10 +41,16 @@ function leaseCard(m){
   const nodes = sorted().map(s => ({t:s.date, label:TYPE[s.type]}));
   const due = addYear(start, 1); if(!S.sessions.some(s => s.type !== 'movein' && Math.abs(s.date - due) < 60 * 864e5)) nodes.push({t:due, label:'정기 점검', plan:1});
   nodes.push({t:addYear(start, 2), label:'계약 만료', plan:1}); nodes.sort((x, y) => x.t - y.t);
+  // 날짜순 세로 목록: 지난 일정(체크) → 오늘(주황) → 남은 일정(남은 날). 오늘 일정이 있으면 그 줄에 "오늘" 표시
+  const day = t => new Date(t).toDateString(), today = day(now), hasToday = nodes.some(n => day(n.t) === today);
+  const left = t => Math.ceil((t - now) / 864e5);
+  const row = n => { const past = n.t <= now || day(n.t) === today, isToday = day(n.t) === today;
+    return `<li class="${past ? 'past' : 'plan'}${isToday ? ' today' : ''}"><i>${past ? icon('check') : ''}</i><b>${n.label}${isToday ? '<span class="chip chip-accent">오늘</span>' : ''}</b><span class="num">${fmtS(n.t)}${past ? '' : `<em>${left(n.t)}일 남음</em>`}</span></li>`; };
+  const nowRow = `<li class="now"><i></i><b>오늘</b><span class="num">${fmtS(now)}</span></li>`;
+  const pastN = nodes.filter(n => n.t <= now || day(n.t) === today), futN = nodes.filter(n => !(n.t <= now || day(n.t) === today));
   return `<section class="card lease"><div class="row between"><h2 class="head">계약 기간</h2><span class="cap num">${fmtS(start)} ~ ${fmtS(addYear(start, 2))}</span></div>
-    <div class="lease-track"><i class="lease-bar"></i><i class="lease-fill" style="width:${pos(now).toFixed(1)}%"></i>
-    ${nodes.map((n, i) => { const x = pos(n.t); return `<span class="lease-node ${n.plan ? 'plan' : 'on'} ${i % 2 ? 'dn' : 'up'} ${x < 12 ? 'l' : x > 88 ? 'r' : ''}" style="left:${x.toFixed(1)}%"><i></i><b>${n.label}</b><em class="num">${fmtS(n.t)}</em></span>`; }).join('')}
-    ${nodes.some(n => Math.abs(pos(n.t) - pos(now)) < 3) ? '' : `<span class="lease-now" style="left:${pos(now).toFixed(1)}%"></span>`}</div></section>`;
+    <div class="lease-prog" role="img" aria-label="계약 기간 ${Math.round(pos(now))}% 지남"><i style="width:${pos(now).toFixed(1)}%"></i></div>
+    <ol class="lease-list">${pastN.map(row).join('')}${hasToday ? '' : nowRow}${futN.map(row).join('')}</ol></section>`;
 }
 VIEWS.home = () => {
   const m = moveIn(), c = cur(), out = S.sessions.find(s => s.type === 'moveout' && s.closed);
