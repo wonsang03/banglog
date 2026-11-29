@@ -182,20 +182,22 @@ VIEWS.guide = () => {
   const p = P(ui.sel), dn = isDone(ses, p.id), k = ids.length - left.length;
   const hidLeft = left.filter(id => P(id).hid).length, visLeft = left.length - hidLeft, allDone = !left.length;
   const ref = again ? refShot(p.id) : null;
+  // 이전·다음 핀으로 넘길 수 있는지(넘기기 버튼과 좌우 밀기가 함께 쓴다)
+  const canGo = dir => { const i = ids.indexOf(ui.sel); return !allDone && i >= 0 && i + dir >= 0 && i + dir < ids.length; };
   const banner = allDone ? '' : (!visLeft && hidLeft) ? `<div class="note accent mb-12">${icon('info')}<span>방 전체를 덮는 자리는 다 찍었어요. 이제 <b>놓치기 쉬운 ${hidLeft}곳</b>만 남았어요.</span></div>`
     : (!todo.length && left.length) ? `<div class="note accent mb-12">${icon('info')}<span>건너뛴 핀 ${left.length}곳이 남았어요. 지금 찍거나 촬영을 마칠 수 있어요.</span></div>` : '';
   const sheet = allDone
     ? `<div class="done-mini"><span class="done-ic">${icon('check')}</span><div><h2 class="title">핀 ${ids.length}곳을 모두 찍었어요</h2><p class="sub mt-4">촬영을 마치면 기록을 보관하고 시각을 확정해요.</p></div></div>
        <button class="btn btn-block btn-accent mt-16" data-act="finish">촬영 마치고 보관하기</button>`
-    : `${banner}<div class="row top between"><div class="grow"><p class="cap">${p.hid ? '놓치기 쉬운 곳' : '방 전체를 덮는 자리'}, ${ids.indexOf(p.id) + 1}번째</p><h2 class="title g-title">${pinMark(p.id, {size:30})}<span>${p.name}</span></h2></div>${dn ? '<span class="chip chip-ok">찍음</span>' : skipped.includes(p.id) ? '<span class="chip">건너뜀</span>' : ''}</div>
+    : `${banner}<div class="row top between"><div class="grow"><p class="cap g-cap">${p.hid ? '놓치기 쉬운 곳' : '방 전체를 덮는 자리'}${dn ? '<span class="chip chip-ok">찍음</span>' : skipped.includes(p.id) ? '<span class="chip">건너뜀</span>' : ''}</p><h2 class="title g-title">${pinMark(p.id, {size:30})}<span>${p.name}</span></h2></div>
+         <div class="g-pager" role="group" aria-label="핀 넘기기"><button class="g-step" data-act="pinPrev" aria-label="이전 핀" ${canGo(-1) ? '' : 'disabled'}>${icon('chevL')}</button><span class="num"><b>${ids.indexOf(p.id) + 1}</b> / ${ids.length}</span><button class="g-step" data-act="pinNext" aria-label="다음 핀" ${canGo(1) ? '' : 'disabled'}>${icon('chevR')}</button></div></div>
        <div class="g-info mt-12"><div class="facts"><div class="fact">${icon('stand')}<div><p class="cap">서는 곳</p><p class="body">${p.stand}</p></div></div><div class="fact">${icon('eye')}<div><p class="cap">바라볼 곳</p><p class="body">${p.face}</p></div></div></div>
          <figure class="ex"><img alt="${p.name} ${ref ? '입주 때 사진' : '예시 구도'}" src="${ref ? imgOf(ref) : PHOTO.url(p.id, 'wide', 0)}"><figcaption>${ref ? '입주 때' : '예시'}</figcaption></figure></div>
        <p class="why mt-12">${again ? '입주 때와 같은 자리, 같은 방향으로 찍어요. 카메라에서 입주 사진을 겹쳐 보여 드려요.' : p.why}</p>
        <div class="row mt-16"><button class="btn btn-ghost" data-act="skip" ${dn ? 'disabled' : ''}>나중에</button><button class="btn btn-accent grow" data-shoot="${p.id}">${icon('camera')}${dn ? '다시 찍기' : '이 자리에서 찍기'}</button></div>`;
   // 안내 창을 좌우로 밀면 이번 촬영의 핀 순서대로 이전·다음 핀
   const slide = ui.slide > 0 ? ' in-r' : ui.slide < 0 ? ' in-l' : '';
-  const canGo = dir => { const i = ids.indexOf(ui.sel); return !allDone && i >= 0 && i + dir >= 0 && i + dir < ids.length; };
-  const after = () => { ui.slide = 0; bindGuideSwipe($('.g-sheet'), dir => { ui.sel = ids[ids.indexOf(ui.sel) + dir]; ui.slide = dir; buzz(8); render(); }, canGo); };
+  const after = () => { ui.slide = 0; bindGuideSwipe($('.g-sheet'), stepPin, canGo); };
   return {bar:backBar(`${TYPE[ses.type]} 촬영`, 'home', allDone ? '' : `<button class="btn-text" data-act="finish">마치기</button>`), tabs:false, full:true, after, html:`<div class="guide">
     <div class="g-head"><div class="row between"><p class="head num">${k}<span class="t-3"> / ${ids.length}</span></p><button class="chip ${allDone ? 'chip-ok' : 'chip-accent'}" data-act="list" aria-label="핀 목록 보기">${allDone ? '모두 찍었어요' : `남은 핀 ${left.length}`}${icon('chevR')}</button></div>
       <div class="segbar mt-8" style="--n:${ids.length}">${ids.map(id => `<i class="${isDone(ses, id) ? 'done' : id === ui.sel ? 'now' : skipped.includes(id) ? 'skip' : ''}"></i>`).join('')}</div></div>

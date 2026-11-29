@@ -72,7 +72,8 @@ VIEWS.records = () => {
   const cmp = rows.length >= 2
     ? `<div class="compare" id="cmp" style="--x:50%"><div class="cmp-layer"><img alt="${TYPE[b.s.type]} 때 사진" src="${imgOf(b.shot)}"></div><div class="cmp-layer before"><img alt="${TYPE[a.s.type]} 때 사진" src="${imgOf(a.shot)}"></div><i class="knob"></i>
         <input type="range" min="0" max="100" value="50" aria-label="${TYPE[a.s.type]} 사진과 ${TYPE[b.s.type]} 사진 비교"><span class="lb l">${TYPE[a.s.type]}</span><span class="lb r">${TYPE[b.s.type]}</span>
-        <button class="cmp-reset" type="button">원래 크기</button></div>`
+        <button class="cmp-zoom" type="button" aria-label="사진 2배로 확대">${icon('zoom')}확대</button><button class="cmp-reset" type="button">원래 크기</button>
+        ${S.seen && S.seen.cmpTip ? '' : '<span class="cmp-tip">좌우로 밀어 비교하고, 두 번 톡하면 확대돼요</span>'}</div>`
     : rows.length ? `<div class="compare single"><img alt="${TYPE[a.s.type]} 때 사진" src="${imgOf(a.shot)}"><span class="lb l">${TYPE[a.s.type]}</span></div>`
     : `<div class="card">${empty('image', '이 핀은 아직 찍지 않았어요', '도면이나 아래 사진 줄에서 다른 핀을 골라 보세요.')}</div>`;
   const vs = rows.length >= 2 ? `<div class="vs"><div class="vs-side"><span class="cap">기준</span><b>${TYPE[a.s.type]}</b><span class="cap num">${fmtM(a.shot.ts)}</span></div>

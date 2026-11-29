@@ -144,8 +144,14 @@ function bindSwipe(){
   vw.addEventListener('pointerup', end); vw.addEventListener('pointerleave', end); vw.addEventListener('pointercancel', end);
 }
 
+// 촬영 안내 창의 이전·다음 핀(넘기기 버튼과 좌우 밀기가 같이 쓴다). 들어오는 방향 애니메이션은 ui.slide
+function stepPin(dir){ const ses = cur(); if(!ses) return; const ids = ses.ids || ALL, i = ids.indexOf(ui.sel) + dir;
+  if(i < 0 || i >= ids.length) return; ui.sel = ids[i]; ui.slide = dir; buzz(8); render(); }
+
 // ── 동작
 const ACT = {
+  pinPrev(){ stepPin(-1); },
+  pinNext(){ stepPin(1); },
   obNext(){ ui.obFrom = ui.ob; ui.ob = Math.min(OB.length - 1, ui.ob + 1); render(); },
   // 단계 점: 어디를 눌러도 다음 단계(마지막 단계에서는 누를 수 없다). 이전 단계는 오른쪽으로 밀거나 ← 키
   obDot(){ if(ui.ob < OB.length - 1){ ui.obFrom = ui.ob; ui.ob++; render(); } },

@@ -21,8 +21,13 @@ function bindCompare(el, key){
   const setX = cx => { const r = box(), v = Math.min(100, Math.max(0, (cx - r.left) / r.width * 100)); el.style.setProperty('--x', v.toFixed(1) + '%'); if(inp) inp.value = Math.round(v); };
   apply();
   const pts = new Map(); let mode = null, start = null, pinch = null, lastTap = null, quietUntil = 0;
+  // 처음 한 번 뜨는 조작 안내: 사진을 만지거나 확대 버튼을 누르면 사라지고 다시 나오지 않는다
+  const dismissTip = () => { const tip = el.querySelector('.cmp-tip'); if(!tip) return; tip.remove(); S.seen = S.seen || {}; S.seen.cmpTip = true; saveState(); };
+  const zb = el.querySelector('.cmp-zoom');
+  if(zb) zb.addEventListener('click', ev => { ev.stopPropagation(); dismissTip(); zoomAt(2, el.offsetWidth / 2, el.offsetHeight / 2); });
   el.addEventListener('pointerdown', e => {
-    if(e.target.closest('.cmp-reset')) return;
+    if(e.target.closest('.cmp-reset, .cmp-zoom')) return;
+    dismissTip();
     pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
     try{ el.setPointerCapture(e.pointerId); }catch(_){}
     // 밀기가 취소되면 되돌릴 수 있게 처음 경계선 자리를 기억한다
@@ -55,7 +60,7 @@ function bindCompare(el, key){
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   // 톡과 두 번 톡은 click으로 판정한다. 빠르게 스크롤되는 화면을 멈추려고 친 톡에는 click이 오지 않아 경계선이 움직이지 않는다
   el.addEventListener('click', e => {
-    if(e.target.closest('.cmp-reset') || performance.now() < quietUntil) return;
+    if(e.target.closest('.cmp-reset, .cmp-zoom') || performance.now() < quietUntil) return;
     const now = performance.now();
     if(lastTap && now - lastTap.t < 300 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30){ if(z.s > 1.001) unzoom(); else zoomAt(2, ...local(e.clientX, e.clientY)); lastTap = null; }
     else { setX(e.clientX); lastTap = {t:now, x:e.clientX, y:e.clientY}; }
