@@ -17,7 +17,7 @@ VIEWS.camera = () => {
     ${close && !ui.pending ? '<div class="reticle" aria-hidden="true"></div>' : ''}
     <div class="cam-top">
       <button class="btn-icon glass" data-go="guide" aria-label="촬영 안내로 돌아가기">${icon('close')}</button>
-      <div class="cam-title"><p>${p.id}. ${p.name}</p><span class="cam-tag">${close ? '흠 가까이 찍기 (선택)' : again ? '입주 때와 같은 구도로' : '기준 사진'}</span></div>
+      <div class="cam-title"><p>${pinMark(p.id, {size:24})}${p.name}</p><span class="cam-tag">${close ? '흠 가까이 찍기 (선택)' : again ? '입주 때와 같은 구도로' : '기준 사진'}</span></div>
       ${ref ? `<button class="btn-icon glass${ui.ghost ? ' on' : ''}" data-act="ghost" aria-pressed="${ui.ghost}" aria-label="입주 때 사진 겹쳐 보기">${icon('overlay')}</button>` : '<span class="cam-sp"></span>'}
     </div>
     <div class="cam-map" aria-hidden="true">${planSVG({sel:p.id, callout:false, cls:'mini-cam'})}</div>
@@ -68,7 +68,7 @@ VIEWS.records = () => {
   const shotN = POINTS.filter(q => historyOf(q.id).length).length;
   const pins = `<div class="sec-title"><h2>핀별 사진</h2><span class="cap">${shotN}/${ALL.length}곳</span></div>
     <div class="pinstrip" id="pinstrip" data-keep="pinstrip" role="tablist" aria-label="핀 고르기">${POINTS.map(q => { const h = historyOf(q.id), l = h[h.length - 1];
-    return `<button class="pin-card${q.id === pid ? ' on' : ''}" role="tab" aria-selected="${q.id === pid}" aria-label="${q.id}번 ${q.name}${l ? '' : ', 아직 찍지 않음'}" data-pin="${q.id}"><span class="pin-card-ph">${l ? lazyImg(l.shot) : icon('camera')}<span class="pnum sm ${q.hid ? 'hid' : ''}">${q.id}</span></span><b>${q.name}</b></button>`; }).join('')}</div>`;
+    return `<button class="pin-card${q.id === pid ? ' on' : ''}" role="tab" aria-selected="${q.id === pid}" aria-label="${q.id}번 ${q.name}${l ? '' : ', 아직 찍지 않음'}" data-pin="${q.id}"><span class="pin-card-ph">${l ? lazyImg(l.shot) : icon('camera')}${pinMark(q.id, {size:24})}</span><b>${q.name}</b></button>`; }).join('')}</div>`;
   const cmp = rows.length >= 2
     ? `<div class="compare" id="cmp" style="--x:50%"><div class="cmp-layer"><img alt="${TYPE[b.s.type]} 때 사진" src="${imgOf(b.shot)}"></div><div class="cmp-layer before"><img alt="${TYPE[a.s.type]} 때 사진" src="${imgOf(a.shot)}"></div><i class="knob"></i>
         <input type="range" min="0" max="100" value="50" aria-label="${TYPE[a.s.type]} 사진과 ${TYPE[b.s.type]} 사진 비교"><span class="lb l">${TYPE[a.s.type]}</span><span class="lb r">${TYPE[b.s.type]}</span>
@@ -81,7 +81,7 @@ VIEWS.records = () => {
   const key = `${pid}-${b ? b.s.id : ''}`;
   return {bar:'<div class="ttl">기록</div>', large:true, tabs:true, after:changed => recAfter(changed, key), html:`
     ${map}
-    <div class="row between mt-24"><div><p class="cap">${p.id}번 핀, ${p.hid ? '놓치기 쉬운 곳' : '방 전체를 덮는 자리'}</p><h2 class="title">${p.name}</h2></div><span class="chip">${rows.length}번 찍음</span></div>
+    <div class="row between mt-24 rec-title"><div class="row">${pinMark(p.id, {size:38})}<div><p class="cap">${p.id}번 핀, ${p.hid ? '놓치기 쉬운 곳' : '방 전체를 덮는 자리'}</p><h2 class="title">${p.name}</h2></div></div><span class="chip">${rows.length}번 찍음</span></div>
     <div class="mt-12">${cmp}</div>${vs}
     ${rows.length >= 2 ? '<p class="cap mt-12">같은 핀에서 같은 구도로 찍은 사진이에요. 사진을 좌우로 밀어 비교하고, 두 손가락으로 벌리거나 두 번 눌러 확대해 보세요.</p>' : ''}
     ${pins}

@@ -72,13 +72,14 @@ VIEWS.home = () => {
     : `<div class="hero-plan">${planSVG({cone:false, callout:false, cones:S.scanned, ids:S.scanned ? null : [], cls:S.scanned ? 'mini' : 'mini ghosted'})}</div>`;
   const strip = S.scanned ? `<div class="sec-title"><h2>핀별 최근 사진</h2>${S.sessions.length ? '<button class="btn-text" data-go="records">기록 보기</button>' : ''}</div>
     <div class="strip">${POINTS.map(p => { const h = historyOf(p.id), l = h[h.length - 1];
-      return `<button class="strip-item" data-pin="${p.id}"><span class="strip-ph">${l ? lazyImg(l.shot) : icon('camera')}<span class="pnum sm ${p.hid ? 'hid' : ''}">${p.id}</span></span>
+      return `<button class="strip-item" data-pin="${p.id}"><span class="strip-ph">${l ? lazyImg(l.shot) : icon('camera')}${pinMark(p.id, {size:26})}</span>
         <b>${p.name}</b><span class="cap">${l ? `${TYPE[l.s.type]}, ${fmtS(l.shot.ts)}` : '아직 안 찍었어요'}</span></button>`; }).join('')}</div>` : '';
   const cell = (go, ic, t, d) => `<button class="cell" data-go="${go}"><span class="ico">${icon(ic)}</span><span class="grow"><b class="head">${t}</b><span class="cap" style="display:block">${d}</span></span>${icon('chevR', 'chev')}</button>`;
   return {tabs:true, noBar:true, html:`
     <header class="home-head"><div><p class="cap">내 방</p><h1 class="title">${S.room}</h1></div><button class="btn-icon" data-go="onboard" aria-label="사용법 보기">${icon('help')}</button></header>
     <section class="hero-card${last ? ' has-photo' : ''}">
-      <div class="hero-media">${media}${last ? `<span class="hero-tag">${icon('camera')}1. 방 전체, ${TYPE[last.type]} ${fmtS(last.date)}</span>` : ''}</div>
+      <div class="hero-media">${media}${last ? `<span class="hero-tag">${pinMark(1, {size:22})}<span>방 전체, ${TYPE[last.type]} ${fmtS(last.date)}</span></span>
+        <div class="hero-map" aria-hidden="true">${planSVG({sel:1, callout:false, cls:'mini-cam'})}</div>` : ''}</div>
       <div class="hero-body"><span class="chip ${chip[0] ? 'chip-' + chip[0] : ''}"><span class="dot"></span>${chip[1]}</span>
         <h2 class="title mt-12">${title}</h2><p class="sub mt-4">${desc}</p>${prog}<div class="mt-20">${cta}</div></div>
     </section>
@@ -186,7 +187,7 @@ VIEWS.guide = () => {
   const sheet = allDone
     ? `<div class="done-mini"><span class="done-ic">${icon('check')}</span><div><h2 class="title">핀 ${ids.length}곳을 모두 찍었어요</h2><p class="sub mt-4">촬영을 마치면 기록을 보관하고 시각을 확정해요.</p></div></div>
        <button class="btn btn-block btn-accent mt-16" data-act="finish">촬영 마치고 보관하기</button>`
-    : `${banner}<div class="row top between"><div class="grow"><p class="cap">${p.hid ? '놓치기 쉬운 곳' : '방 전체를 덮는 자리'}, ${ids.indexOf(p.id) + 1}번째</p><h2 class="title">${p.id}. ${p.name}</h2></div>${dn ? '<span class="chip chip-ok">찍음</span>' : skipped.includes(p.id) ? '<span class="chip">건너뜀</span>' : ''}</div>
+    : `${banner}<div class="row top between"><div class="grow"><p class="cap">${p.hid ? '놓치기 쉬운 곳' : '방 전체를 덮는 자리'}, ${ids.indexOf(p.id) + 1}번째</p><h2 class="title g-title">${pinMark(p.id, {size:30})}<span>${p.name}</span></h2></div>${dn ? '<span class="chip chip-ok">찍음</span>' : skipped.includes(p.id) ? '<span class="chip">건너뜀</span>' : ''}</div>
        <div class="g-info mt-12"><div class="facts"><div class="fact">${icon('stand')}<div><p class="cap">서는 곳</p><p class="body">${p.stand}</p></div></div><div class="fact">${icon('eye')}<div><p class="cap">바라볼 곳</p><p class="body">${p.face}</p></div></div></div>
          <figure class="ex"><img alt="${p.name} ${ref ? '입주 때 사진' : '예시 구도'}" src="${ref ? imgOf(ref) : PHOTO.url(p.id, 'wide', 0)}"><figcaption>${ref ? '입주 때' : '예시'}</figcaption></figure></div>
        <p class="why mt-12">${again ? '입주 때와 같은 자리, 같은 방향으로 찍어요. 카메라에서 입주 사진을 겹쳐 보여 드려요.' : p.why}</p>

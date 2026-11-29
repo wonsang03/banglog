@@ -34,6 +34,16 @@ const textW = t => [...t].reduce((a, ch) => a + (ch.charCodeAt(0) > 255 ? 11.2 :
 /* 도면
    session: 완료 표시 기준 기록 / sel: 선택 자리 / ids: 표시할 자리 / interactive: 핀을 눌러 고를 수 있음
    marked: 여러 개 선택(점검) / cone: 바라볼 방향 / callout: 선택 자리 이름표 / anim: 그려지는 연출 */
+/* 핀 마커: 핀 번호 + 바라보는 방향(부채꼴). 사진이 방의 어느 자리에서 어느 쪽을 보고 찍혔는지를 어디서나 같은 모양으로 보여 준다.
+   방향은 도면의 부채꼴과 같다(서는 곳 → 바라볼 곳). 놓치기 쉬운 핀은 점선 테두리 */
+const pinAngle = p => Math.atan2(p.ty - p.sy, p.tx - p.sx) * 180 / Math.PI;
+function pinMark(id, {size = 28, label = false} = {}){
+  const p = P(id);
+  return `<span class="pinmark${p.hid ? ' hid' : ''}"><svg class="pinmark-ic" viewBox="0 0 32 32" width="${size}" height="${size}" aria-hidden="true">`
+    + `<path class="pm-cone" d="M16 16L29.9 8A16 16 0 0 1 29.9 24Z" transform="rotate(${pinAngle(p).toFixed(1)} 16 16)"/>`
+    + `<circle class="pm-dot" cx="16" cy="16" r="9.5"/><text class="pm-num" x="16" y="19.9">${id}</text></svg>${label ? `<b>${p.name}</b>` : ''}</span>`;
+}
+
 function planSVG({session = null, sel = null, ids = null, interactive = false, marked = null, cone = true, callout = true, anim = false, cones = false, cls = ''} = {}){
   const list = POINTS.filter(p => !ids || ids.includes(p.id));
   const sp = sel ? P(sel) : null;
