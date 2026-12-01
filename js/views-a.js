@@ -93,10 +93,36 @@ VIEWS.home = () => {
     ${m ? leaseCard(m) : ''}
     ${strip}
     <div class="sec-title"><h2>바로 가기</h2></div>
-    <div class="group">${cell('checkup', 'refresh', '같은 자리 다시 찍기', '정기 점검, 계약 연장, 퇴실, 수리 요청')}${cell('export', 'doc', '확인서 만들기', 'PDF나 링크로 보내기')}${cell('onboard', 'help', '사용법', '4단계 안내 다시 보기')}</div>
+    <div class="group">${cell('care', 'care', '생활 관리 방법', '얼룩·기스·찌든 때, 이번 달 챙길 것')}${cell('checkup', 'refresh', '같은 자리 다시 찍기', '정기 점검, 계약 연장, 퇴실, 수리 요청')}${cell('export', 'doc', '확인서 만들기', 'PDF나 링크로 보내기')}${cell('onboard', 'help', '사용법', '4단계 안내 다시 보기')}</div>
     <div class="demo"><div class="grow"><b class="head">체험용 예시 데이터</b><p class="cap mt-4">1년 전 입주, 정기 점검, 오늘 퇴실까지 같은 핀에서 찍은 기록이에요.</p></div>
       <div class="row"><button class="btn btn-sm btn-tonal" data-act="seed">불러오기</button><button class="btn btn-sm btn-ghost" data-act="reset">비우기</button></div></div>
     <p class="cap foot">방 구조 파악과 공인전자문서센터 보관은 구현을 가정한 모의 기능이에요. 보관 표시는 법적 효력을 보장하지 않고, 시점과 원본이 추정되는 기록을 남기는 것을 목표로 해요.</p>`};
+};
+
+// ── 생활 관리 방법: 목록 줄(기록 화면도 같은 줄을 쓴다) · 화면 · 상세 창
+const careRow = t => `<button class="cell care-row" data-act="tip" data-tip="${t.id}"><span class="grow"><b class="head">${t.short || t.title}</b><span class="cap">${t.when}</span></span>${icon('chevR', 'chev')}</button>`;
+const careSheet = id => {
+  const t = careTip(id); if(!t) return '';
+  const zn = ZONES[t.zone] ? ZONES[t.zone].name : '';
+  return `<div class="handle"></div>
+    <div class="care-top"><h2 class="care-ttl">${t.short || t.title}</h2>${zn ? `<span class="chip">${zn}</span>` : ''}</div>
+    <p class="cap care-when">${t.when}</p>
+    ${t.need.length ? `<p class="care-need"><b>준비물</b> ${t.need.join(', ')}</p>` : ''}
+    <ol class="care-steps">${t.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+    ${t.dont.length ? `<div class="care-dont"><b>하지 말 것</b><ul>${t.dont.map(s => `<li>${s}</li>`).join('')}</ul></div>` : ''}
+    ${t.photoFirst ? `<p class="note care-photo">이 문제는 닦기 전에 먼저 사진으로 남겨 두세요. 집주인에게 알릴 때 근거가 돼요.</p>
+      <button class="btn btn-block" data-act="careRepair" data-tpin="${t.pins[0]}">수리 요청으로 기록하기</button>` : ''}
+    <div class="care-srcs"><b>출처</b>${t.src.map(s => `<a class="care-src" href="${s.url}" target="_blank" rel="noopener">${s.name} 「${s.title}」 ↗</a>`).join('')}</div>`;
+};
+VIEWS.care = () => {
+  const month = careOfMonth(), mo = new Date(Date.now()).getMonth() + 1;
+  const zones = Object.keys(ZONES).filter(z => POINTS.some(p => p.zone === z));
+  const bar = `<button class="btn-icon plain" data-act="navBack" aria-label="뒤로">${icon('chevL')}</button><div class="ttl">생활 관리 방법</div><div class="side"></div>`;
+  return {bar, tabs:true, html:`
+    <p class="sub care-intro">입주 사진을 찍은 뒤, 사는 동안 생기는 얼룩과 때를 관리하는 방법이에요. 내 방에 있는 곳만 모았어요.</p>
+    ${month.length ? `<section class="care-month"><div class="sec-title"><h2>이번 달 챙길 것 (${mo}월)</h2></div><div class="group">${month.map(careRow).join('')}</div></section>` : ''}
+    ${zones.map(z => { const ts = careOfZone(z); return ts.length ? `<section class="care-zone"><div class="sec-title"><h2>${ZONES[z].name}</h2></div><div class="group">${ts.map(careRow).join('')}</div></section>` : ''; }).join('')}
+    <div class="care-repair"><p class="sub">청소로 안 되는 찢어짐·찍힘·구멍은 집주인에게 알리고 다시 찍기의 수리 요청으로 기록해 두세요.</p><button class="btn btn-block btn-tonal" data-act="careRepair">수리 요청 기록</button></div>`};
 };
 
 // ── 방 전체 찍기(스캔): 방 가운데 서서 창문을 보고 시작해, 오른쪽으로 제자리에서 한 바퀴(360°) 돈다

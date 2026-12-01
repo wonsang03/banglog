@@ -437,3 +437,28 @@ div.strip-item{cursor:default}
 .level i{position:absolute;left:0;right:0;top:-1px;height:2px;border-radius:1px;background:rgba(255,255,255,.85);transform:rotate(var(--r,0deg));transition:transform .1s linear,background .2s}
 .level.ok i{background:#3DDC97}
 .tab[aria-current=page] svg{stroke-width:2.2}
+
+/* 생활 관리 방법 */
+.care-intro{margin:6px 2px 0;color:var(--ink-2)}
+.care-month .sec-title{margin-top:26px}
+.care-zone .sec-title{margin-top:26px}
+.care-row{min-height:64px}
+.care-row .grow{min-width:0}
+.care-row .head{display:block;overflow-wrap:anywhere}
+.care-row .cap{display:block;margin-top:2px}
+.care-row .chev{flex:none}
+.care-repair{margin-top:30px;display:grid;gap:12px}
+.care-repair .sub{color:var(--ink-2)}
+.care-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.care-ttl{font-size:21px;line-height:1.35;font-weight:720;letter-spacing:-.03em;flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.care-when{margin:0 0 12px}
+.care-need{margin:0 0 14px;font-size:14px;line-height:1.6;color:var(--ink-2)}
+.care-need b,.care-dont b,.care-srcs b{color:var(--ink);font-weight:680;margin-right:6px}
+.care-steps{list-style:none;counter-reset:cs;margin:0 0 16px;padding:0;display:grid;gap:10px}
+.care-steps li{counter-increment:cs;display:flex;gap:12px;font-size:15px;line-height:1.55}
+.care-steps li::before{content:counter(cs);flex:none;width:24px;height:24px;border-radius:50%;background:var(--surface-3);color:var(--ink);font-size:13px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.care-dont{margin:0 0 16px;padding:14px 16px;border-radius:var(--r-md);background:var(--surface-2);font-size:14px;line-height:1.6;color:var(--ink-2)}
+.care-dont ul{margin:6px 0 0;padding-left:18px}
+.care-photo{margin:0 0 12px}
+.care-srcs{margin:16px 0 8px;display:grid;gap:2px;font-size:13px;color:var(--ink-3)}
+.care-src{display:flex;align-items:center;min-height:44px;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}

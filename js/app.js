@@ -2,7 +2,7 @@
 /* 방로그 — 화면 전환 · 동작 · 카메라 · 제스처 */
 
 const TABS = [['home', '홈', 'home'], ['records', '기록', 'stack'], null, ['checkup', '다시 찍기', 'refresh'], ['export', '확인서', 'doc']];
-const TAB_OF = {home:'home', onboard:'home', scan:'home', done:'home', guide:'', camera:'', records:'records', checkup:'checkup', export:'export'};
+const TAB_OF = {care:'home', home:'home', onboard:'home', scan:'home', done:'home', guide:'', camera:'', records:'records', checkup:'checkup', export:'export'};
 
 function render(){
   if(!S.onboarded && ui.screen === 'home') { ui.screen = 'onboard'; ui.ob = 0; ui.obFrom = 0; }
@@ -153,6 +153,9 @@ function stepPin(dir){ const ses = cur(); if(!ses){ ui.focusStep = null; return;
 // ── 동작
 const ACT = {
   // 넘기기 버튼으로 넘기면 다시 그린 뒤에도 같은 버튼에 키보드 초점을 둔다(촬영 안내 화면의 after)
+  tip(t){ openModal(careSheet(t.dataset.tip)); },
+  careRepair(t){ ui.reason = 'repair'; ui.chk = 'pick'; ui.changed = new Set(t.dataset.tpin ? [+t.dataset.tpin] : []); go('checkup'); },
+  navBack(){ NAV.stack.length > 1 ? history.back() : go('home'); },
   pinPrev(){ ui.focusStep = 'pinPrev'; stepPin(-1); },
   pinNext(){ ui.focusStep = 'pinNext'; stepPin(1); },
   obNext(){ ui.obFrom = ui.ob; ui.ob = Math.min(OB.length - 1, ui.ob + 1); render(); },
