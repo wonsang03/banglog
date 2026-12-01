@@ -12,7 +12,7 @@ button.chip svg{width:13px;height:13px;margin-right:-3px}
 /* ── 도면 ───────────────────────── */
 .plan{display:block;width:100%;height:auto;overflow:visible;touch-action:manipulation}
 .pl-floor{fill:var(--floor)}
-.pl-furn rect,.pl-furn circle{fill:var(--furn);stroke:var(--line-2);stroke-width:1}
+.pl-furn rect,.pl-furn circle,.pl-furn ellipse{fill:var(--furn);stroke:var(--line-2);stroke-width:1}
 .pl-furn .pl-in{fill:var(--surface)}
 .pl-lbl{font:600 9px var(--font);fill:var(--ink-3);text-anchor:middle;letter-spacing:-.2px}
 .pl-lbl.xs{font-size:7.6px}
@@ -47,7 +47,7 @@ button.chip svg{width:13px;height:13px;margin-right:-3px}
 .pin.sel .pin-in{transform:scale(1.2)}
 .pin-hit{fill:transparent}
 .pin-bg{fill:var(--accent);stroke:#fff;stroke-width:2.5;filter:drop-shadow(0 2px 3px rgba(17,19,24,.3))}
-.pin-num{font:700 11.5px var(--font);fill:#fff;text-anchor:middle}
+.pin-num{font:700 13px var(--font);fill:#fff;text-anchor:middle}
 .pin.hid .pin-bg{fill:var(--surface);stroke:var(--accent);stroke-width:2;stroke-dasharray:3.2 2.4}
 .pin.hid .pin-num{fill:var(--accent)}
 .pin.done .pin-bg{fill:var(--ink);stroke:#fff;stroke-dasharray:none}
@@ -124,7 +124,7 @@ button.chip svg{width:13px;height:13px;margin-right:-3px}
 .home-head .title{font-size:24px}
 .hero-card{background:var(--surface);border-radius:30px;box-shadow:var(--sh-2);overflow:hidden}
 .hero-plan{background:var(--surface-2);padding:20px 20px 12px;border-bottom:1px solid var(--line)}
-.hero-plan .plan{height:210px;width:auto;margin:0 auto}
+.hero-plan .plan{height:236px;width:auto;margin:0 auto}
 .hero-body{padding:20px 20px 22px}
 .cell.static{cursor:default}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -203,7 +203,7 @@ button.chip svg{width:13px;height:13px;margin-right:-3px}
 .done-ic svg{width:26px;height:26px;stroke-width:2.6}
 .start{padding-top:4px}
 .start-plan{background:var(--surface);border-radius:28px;box-shadow:inset 0 0 0 1px var(--line);padding:20px}
-.start-plan .plan{height:300px;width:auto;margin:0 auto}
+.start-plan .plan{height:340px;width:auto;margin:0 auto}
 .pnum{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--accent);color:#fff;font-weight:700;font-size:13px}
 .pnum.hid{background:var(--surface);color:var(--accent);border:1.6px dashed var(--accent)}
 .pnum.done{background:var(--ink);color:var(--surface);border:0}
@@ -270,7 +270,7 @@ button.chip svg{width:13px;height:13px;margin-right:-3px}
 
 /* ── 기록 · 비교 ───────────────────────── */
 .rec-plan,.chk-plan{padding:16px 20px}
-.rec-plan .plan,.chk-plan .plan{height:300px;width:auto;margin:0 auto}
+.rec-plan .plan,.chk-plan .plan{height:340px;width:auto;margin:0 auto}
 .compare{position:relative;aspect-ratio:3/4;border-radius:24px;overflow:hidden;background:#111;box-shadow:var(--sh-2);touch-action:pan-y;user-select:none}
 .compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .compare .before{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
@@ -406,7 +406,7 @@ div.strip-item{cursor:default}
 .rec-map-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 4px 8px}
 .rec-map-hd b{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:680;letter-spacing:-.02em}
 .rec-map-hd svg{width:19px;height:19px;color:var(--ink-2)}
-.rec-map .plan{height:272px;width:auto;max-width:100%;margin:0 auto}
+.rec-map .plan{height:310px;width:auto;max-width:100%;margin:0 auto}
 .compare.swap img{animation:fade .35s ease both}
 .pinstrip{position:relative;display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:6px 20px 10px;scroll-padding-inline:20px;scrollbar-width:none}
 .pinstrip::-webkit-scrollbar{display:none}

@@ -2,7 +2,8 @@
 /* 방로그 — 3D 방 렌더러(캔버스)
    스캔으로 파악한 방(도면 좌표)을 3D로 세우고, 핀마다 정해진 자리·방향에서 '기준 사진'을 그린다.
    같은 핀 = 같은 카메라라서 입주·점검·퇴실 사진이 정확히 겹치고, 그 사이에 생기거나 커진 흠만 달라진다.
-   좌표: x(도면 가로), y(높이, 천장 200), z(도면 세로). 방 안쪽 x 20~300, z 20~380, 창문은 북쪽 벽(z=20) */
+   좌표: x(도면 가로), y(높이, 천장 200), z(도면 세로). 방 안쪽 x 20~300, z 20~380, 창문은 북쪽 벽(z=20)
+   욕실은 남쪽 벽 문 너머(x 100~208, z 384~488), 베란다는 서쪽 벽 미닫이문 너머(x -56~16, z 20~150). 핀이 서 있는 구역만 그린다 */
 const ROOM = (() => {
   let W = 450, H = 600, SC = 1.5, OY = 0;   // 스캔 화면(spin*)이 화면 비율·수평선 높이에 맞춰 잠시 바꾼다
   const NEAR = 3, CEIL = 200, cache = new Map();
@@ -10,7 +11,8 @@ const ROOM = (() => {
   const blur = n => `blur(${n * SC}px)`;
   // 핀별 카메라: 눈높이(h), 고개 각도(pitch, +는 위), 화각(f, 작을수록 넓게)
   const CAMS = {1:{h:128, pitch:-.08, f:200}, 2:{h:118, pitch:.02, f:250}, 3:{h:118, pitch:-.05, f:232}, 4:{h:118, pitch:-.1, f:240}, 5:{h:118, pitch:-.1, f:232},
-    6:{h:130, pitch:-.98, f:250}, 7:{h:110, pitch:-.1, f:210}, 8:{h:62, pitch:-.42, f:228}, 9:{h:120, pitch:.62, f:220}, 10:{h:112, pitch:-.12, f:218}};
+    6:{h:130, pitch:-.98, f:250}, 7:{h:124, pitch:-.3, f:150}, 8:{h:122, pitch:-.42, f:150}, 9:{h:110, pitch:-.1, f:210}, 10:{h:62, pitch:-.42, f:228},
+    11:{h:120, pitch:.62, f:220}, 12:{h:112, pitch:-.12, f:218}, 13:{h:116, pitch:-.62, f:200}};
   let C = null, c = null;
 
   // ── 투영
@@ -101,7 +103,9 @@ const ROOM = (() => {
     c.save(); c.filter = blur(8); c.lineCap = 'round'; lines(flo, 'rgba(40,28,16,.22)', 12); lines(ver, 'rgba(0,0,0,.08)', 14); lines(top, 'rgba(0,0,0,.08)', 12); c.restore();
     lines(ver, 'rgba(0,0,0,.09)', 1); lines(top, 'rgba(0,0,0,.12)', 1.2);
     const t = .8, h = 9, B = [[[20, 0, 20 + t], [300, 0, 20 + t], [300, h, 20 + t], [20, h, 20 + t], [0, 0, 1]], [[300 - t, 0, 20], [300 - t, 0, 380], [300 - t, h, 380], [300 - t, h, 20], [-1, 0, 0]],
-      [[300, 0, 380 - t], [84, 0, 380 - t], [84, h, 380 - t], [300, h, 380 - t], [0, 0, -1]], [[20 + t, 0, 380], [20 + t, 0, 20], [20 + t, h, 20], [20 + t, h, 380], [1, 0, 0]]];
+      // 걸레받이는 욕실 문(남쪽 x 108~158)과 베란다 문(서쪽 z 38~92)에서 끊긴다
+      [[300, 0, 380 - t], [158, 0, 380 - t], [158, h, 380 - t], [300, h, 380 - t], [0, 0, -1]], [[108, 0, 380 - t], [84, 0, 380 - t], [84, h, 380 - t], [108, h, 380 - t], [0, 0, -1]],
+      [[20 + t, 0, 380], [20 + t, 0, 92], [20 + t, h, 92], [20 + t, h, 380], [1, 0, 0]], [[20 + t, 0, 38], [20 + t, 0, 20], [20 + t, h, 20], [20 + t, h, 38], [1, 0, 0]]];
     B.forEach(b => fill(b.slice(0, 4), shade([247, 245, 241], b[4]))); lines(B.map(b => [b[3], b[2]]), 'rgba(255,255,255,.75)', 1);
   }
   function lamp(){ decal([160, CEIL - .3, 200], [1, 0, 0], [0, 0, 1], [0, -1, 0], k => { const R = 8 * k, g = c.createRadialGradient(0, 0, 0, 0, 0, R * 1.5);
@@ -133,6 +137,19 @@ const ROOM = (() => {
     lines([[[30, 172, z], [84, 172, z]], [[30, 0, z], [30, 172, z]], [[84, 0, z], [84, 172, z]]], 'rgba(0,0,0,.22)', 1.4); box(73, 81, 86, 91, 375, 379.6, [196, 200, 206]);
     decal([102, 112, 379.6], [-1, 0, 0], [0, -1, 0], [0, 0, -1], k => { c.fillStyle = 'rgba(0,0,0,.15)'; c.fillRect(-3.2 * k, -4.6 * k, 7 * k, 10 * k); c.fillStyle = '#F8F8F6'; c.fillRect(-3.5 * k, -5 * k, 7 * k, 10 * k); });
   }
+  // 욕실 문(남쪽 벽, 닫힌 상태): 아래쪽 통풍 갤러리와 손잡이
+  function bathDoor(){ const z = 379.7, Q = [[108, 0, z], [158, 0, z], [158, 168, z], [108, 168, z]];
+    fill(Q, shade([236, 233, 226], [0, 0, -1])); wash(Q, [133, 168, z], [133, 0, z], [[0, 'rgba(255,255,255,.06)'], [1, 'rgba(0,0,0,.1)']]);
+    lines([[[108, 168, z], [158, 168, z]], [[108, 0, z], [108, 168, z]], [[158, 0, z], [158, 168, z]]], 'rgba(0,0,0,.22)', 1.4);
+    const g = []; for(let y = 10; y <= 30; y += 4) g.push([[114, y, z - .1], [152, y, z - .1]]); lines(g, 'rgba(0,0,0,.2)', 1);
+    box(112, 120, 84, 89, 375, 379.6, [196, 200, 206]); }
+  // 베란다 미닫이문(서쪽 벽): 흰 샷시 틀에 빛이 비치는 반투명 유리 두 짝
+  function balconyDoor(){ const x = 20.3;
+    const pane = (z0, z1, dx) => { const X = x + dx, Q = [[X, 6, z0], [X, 6, z1], [X, 176, z1], [X, 176, z0]];
+      fill(Q, shade([228, 236, 239], [1, 0, 0], .97)); wash(Q, [X, 176, (z0 + z1) / 2], [X, 6, (z0 + z1) / 2], [[0, 'rgba(255,255,255,.3)'], [1, 'rgba(190,204,212,.14)']]);
+      lines([[[X + .05, 6, z0], [X + .05, 176, z0]], [[X + .05, 6, z1], [X + .05, 176, z1]], [[X + .05, 6, z0], [X + .05, 6, z1]], [[X + .05, 176, z0], [X + .05, 176, z1]]], 'rgba(160,162,160,.95)', 2.4); };
+    fill([[x, 0, 36], [x, 0, 94], [x, 180, 94], [x, 180, 36]], shade([238, 238, 235], [1, 0, 0]));
+    pane(38, 68, .1); pane(62, 92, .4); lines([[[x + .6, 80, 66], [x + .6, 104, 66]]], 'rgba(120,124,128,.9)', 2); }
   function outlet(){ decal([299.6, 28, 238], [0, 0, 1], [0, -1, 0], [-1, 0, 0], k => { const w = 15 * k, h = 10 * k;
     c.fillStyle = 'rgba(0,0,0,.16)'; c.fillRect(-w / 2 + .6 * k, -h / 2 + .8 * k, w, h); c.fillStyle = '#F7F7F4'; c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, k); c.fill();
     [-w * .23, w * .23].forEach(x => { c.fillStyle = '#E4E3DE'; c.beginPath(); c.arc(x, 0, h * .33, 0, 7); c.fill(); c.fillStyle = '#2A2A2A'; [-1, 1].forEach(d => { c.beginPath(); c.arc(x + d * h * .12, 0, h * .055, 0, 7); c.fill(); }); }); }); }
@@ -187,8 +204,14 @@ const ROOM = (() => {
   ];
   function defect(d, i, a){
     if(a < d.at) return; const g = 1 + (d.grow ? (a - d.at) * .55 : 0), r = rng(101 + i), F = PHOTO.fx;
+    if(d.kind === 'silicone') return siliconeMold(d, i, a);
     decal(d.P, d.U, d.V, d.n, k => { const R = (d.R || 0) * k * g, Lh = (d.L || 0) * k * g / 2, w = Math.max(.7, k * .5);
-      if(d.kind === 'stain') F.stain(c, r, 0, 0, R, d.col, 1);
+      if(d.kind === 'crack'){ c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; const pts = [[-Lh, 0]];
+        for(let s = 1; s <= 9; s++) pts.push([-Lh + Lh * 2 * s / 9, pts[s - 1][1] + (r() - .5) * Lh * .34]);
+        c.beginPath(); pts.forEach(([x, y], s) => s ? c.lineTo(x, y) : c.moveTo(x, y)); c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = w * 2.2; c.stroke();
+        c.strokeStyle = 'rgba(62,62,60,.78)'; c.lineWidth = w * 1.1; c.stroke();
+        const b = pts[4]; c.beginPath(); c.moveTo(b[0], b[1]); c.lineTo(b[0] + Lh * .22, b[1] + Lh * .42); c.lineTo(b[0] + Lh * .3, b[1] + Lh * .62); c.lineWidth = w * .7; c.stroke(); c.restore(); }
+      else if(d.kind === 'stain') F.stain(c, r, 0, 0, R, d.col, 1);
       else if(d.kind === 'mold') F.mold(c, r, 0, 0, R, 1);
       else if(d.kind === 'soot') F.soot(c, 0, 0, R, 1);
       else if(d.kind === 'dent' || d.kind === 'hole') F.dent(c, r, 0, 0, R, d.kind === 'hole' ? 1.3 : 1.1);
@@ -196,10 +219,115 @@ const ROOM = (() => {
       else if(d.kind === 'burn'){ c.save(); c.filter = `blur(${Math.max(.5, R * .1)}px)`; c.lineWidth = R * .22; c.strokeStyle = 'rgba(110,72,40,.5)'; c.beginPath(); c.ellipse(0, 0, R, R * .72, 0, 0, 7); c.stroke(); c.restore(); } });
   }
 
+  // 실리콘 줄눈 곰팡이: 줄을 따라 검은 점이 번진다. 같은 시드로 점을 같은 순서로 만들어 퇴실 사진의 점이 입주 사진의 점을 포함한다
+  function siliconeMold(d, i, a){
+    const r = rng(301 + i), lvl = a - d.at + 1, n = Math.round(d.n * (lvl * lvl * .7 + .3)), max = d.n * 7;
+    c.save(); c.filter = blur(.35);
+    if(lvl > 1){ c.beginPath(); seg(d.A, d.B); c.strokeStyle = `rgba(92,96,72,${(.07 * lvl).toFixed(2)})`; c.lineWidth = 2 + lvl * 1.4; c.stroke(); }
+    for(let k = 0; k < max; k++){ const t = r(), j = r(), s = r(), al = r(); if(k >= n) continue;
+      const p = lerp(d.A, d.B, t), q = view(p[0] + d.J[0] * j, p[1] + d.J[1] * j, p[2] + d.J[2] * j); if(q[2] <= NEAR * 2) continue;
+      const sc = scr(q), k2 = C.f / q[2]; c.fillStyle = `rgba(${28 + s * 22},${34 + s * 16},26,${(.35 + al * .5).toFixed(2)})`;
+      c.beginPath(); c.arc(sc[0], sc[1], Math.max(.5, (.35 + s * .85) * k2), 0, 7); c.fill(); }
+    c.restore();
+  }
+
+  // ── 구역(욕실·베란다): 핀이 서 있는 공간만 상자 방으로 세워 그린다(문은 닫혀 있어 다른 구역은 보이지 않는다)
+  const cellWalls = (x0, x1, z0, z1, h) => [{p:[[x0, 0, z0], [x1, 0, z0], [x1, h, z0], [x0, h, z0]], n:[0, 0, 1]}, {p:[[x1, 0, z0], [x1, 0, z1], [x1, h, z1], [x1, h, z0]], n:[-1, 0, 0]},
+    {p:[[x1, 0, z1], [x0, 0, z1], [x0, h, z1], [x1, h, z1]], n:[0, 0, -1]}, {p:[[x0, 0, z1], [x0, 0, z0], [x0, h, z0], [x0, h, z1]], n:[1, 0, 0]}];
+  // 벽 위 줄눈: du = 가로 간격, dv = 세로 간격, stag = 줄마다 반 칸 엇갈림
+  function grid(w, du, dv, col, lw = .9, stag = false){
+    const a = w.p[0], b = w.p[1], h = w.p[2][1], L = Math.hypot(b[0] - a[0], b[2] - a[2]), ux = (b[0] - a[0]) / L, uz = (b[2] - a[2]) / L, ox = w.n[0] * .12, oz = w.n[2] * .12;
+    const at = (t, y) => [a[0] + ux * t + ox, y, a[2] + uz * t + oz], g = [];
+    for(let y = dv; y < h; y += dv) g.push([at(0, y), at(L, y)]);
+    for(let y = 0, i = 0; y < h; y += dv, i++) for(let t = stag && i % 2 ? du / 2 : du; t < L; t += du) g.push([at(t, y), at(t, Math.min(h, y + dv))]);
+    lines(g, col, lw);
+  }
+  function floorGrid(x0, x1, z0, z1, d, col, lw = .8){ const g = []; for(let x = x0 + d; x < x1; x += d) g.push([[x, .15, z0], [x, .15, z1]]); for(let z = z0 + d; z < z1; z += d) g.push([[x0, .15, z], [x1, .15, z]]); lines(g, col, lw); }
+  function cellEdges(x0, x1, z0, z1, h){ const v = [[[x0, 0, z0], [x0, h, z0]], [[x1, 0, z0], [x1, h, z0]], [[x1, 0, z1], [x1, h, z1]], [[x0, 0, z1], [x0, h, z1]]];
+    const f = [[[x0, .5, z0], [x1, .5, z0]], [[x1, .5, z0], [x1, .5, z1]], [[x1, .5, z1], [x0, .5, z1]], [[x0, .5, z1], [x0, .5, z0]]];
+    c.save(); c.filter = blur(6); lines(f, 'rgba(30,26,20,.2)', 10); lines(v, 'rgba(0,0,0,.08)', 10); c.restore(); lines(v, 'rgba(0,0,0,.1)', 1); }
+
+  // 욕실: 벽 전체 타일, 바닥 작은 타일과 배수구, 샤워기(서쪽), 세면대·거울과 변기(동쪽)
+  const BX0 = 100, BX1 = 208, BZ0 = 384, BZ1 = 488, BH = 182;
+  const BATH_DEF = [
+    {kind:'silicone', at:0, grow:1, A:[BX0 + .6, .9, 432], B:[BX0 + .6, .9, BZ1 - .6], J:[0, 2.6, 0], n:14},
+    {kind:'silicone', at:0, grow:1, A:[BX0 + .6, .9, BZ1 - .6], B:[166, .9, BZ1 - .6], J:[0, 2.6, 0], n:14},
+    {kind:'silicone', at:1, grow:1, A:[BX0 + .6, 2, BZ1 - .6], B:[BX0 + .6, 72, BZ1 - .6], J:[2.2, 0, -2.2], n:7},
+    {kind:'stain', at:0, grow:1, P:[121, .3, 467], U:[1, 0, 0], V:[0, 0, 1], n:[0, 1, 0], R:7, col:[150, 96, 50]},
+    {kind:'crack', at:2, P:[146, 64, BZ1 - .3], U:[-1, 0, 0], V:[0, -1, 0], n:[0, 0, -1], L:30},
+  ];
+  function bathScene(a){
+    c.setTransform(SC, 0, 0, SC, 0, 0); c.fillStyle = '#E4E6E6'; c.fillRect(0, 0, W, H);
+    const top = [[BX0, BH, BZ0], [BX0, BH, BZ1], [BX1, BH, BZ1], [BX1, BH, BZ0]], pg = [];
+    fill(top, shade([246, 246, 244], [0, -1, 0])); for(let x = BX0 + 12; x < BX1; x += 12) pg.push([[x, BH - .1, BZ0], [x, BH - .1, BZ1]]); lines(pg, 'rgba(0,0,0,.07)', 1);
+    decal([154, BH - .3, 436], [1, 0, 0], [0, 0, 1], [0, -1, 0], k => { const R = 7 * k, g = c.createRadialGradient(0, 0, 0, 0, 0, R * 2.4); g.addColorStop(0, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, R * 2.4, 0, 7); c.fill(); c.fillStyle = '#FFF'; c.beginPath(); c.arc(0, 0, R, 0, 7); c.fill(); });
+    cellWalls(BX0, BX1, BZ0, BZ1, BH).forEach(w => { fill(w.p, shade([238, 240, 240], w.n, .92)); const m = mid(w.p[0], w.p[1]);
+      wash(w.p, [m[0], BH, m[2]], [m[0], 0, m[2]], [[0, 'rgba(255,255,255,.12)'], [1, 'rgba(20,30,40,.12)']]); grid(w, 22, 30, 'rgba(150,156,160,.55)', .9, true); });
+    // 바닥: 작은 미끄럼 방지 타일, 샤워 쪽은 젖어 조금 어둡다. 배수구
+    fill([[BX0, 0, BZ0], [BX1, 0, BZ0], [BX1, 0, BZ1], [BX0, 0, BZ1]], shade([190, 192, 190], [0, 1, 0]));
+    fill([[BX0, .05, 428], [152, .05, 428], [152, .05, BZ1], [BX0, .05, BZ1]], 'rgba(60,70,80,.1)'); floorGrid(BX0, BX1, BZ0, BZ1, 11, 'rgba(110,112,110,.5)');
+    fill([[116, .2, 462], [126, .2, 462], [126, .2, 472], [116, .2, 472]], '#A3A8AD'); lines([0, 1, 2, 3, 4].map(i => [[117.5 + i * 2, .3, 463.5], [117.5 + i * 2, .3, 470.5]]), 'rgba(40,44,48,.75)', 1.1);
+    cellEdges(BX0, BX1, BZ0, BZ1, BH);
+    // 실리콘: 샤워 쪽 벽과 바닥이 만나는 줄, 구석 세로줄
+    lines([[[BX0 + .4, .6, 420], [BX0 + .4, .6, BZ1 - .4]], [[BX0 + .4, .6, BZ1 - .4], [172, .6, BZ1 - .4]], [[BX0 + .4, 0, BZ1 - .4], [BX0 + .4, 120, BZ1 - .4]]], 'rgba(250,250,248,.95)', 2.2);
+    BATH_DEF.forEach((d, i) => defect(d, i + 40, a));
+    // 샤워기(서쪽 벽): 수전, 세로 봉, 샤워 헤드
+    box(BX0, BX0 + 5, 92, 100, 462, 478, [200, 205, 210]); lines([[[BX0 + 1.5, 100, 470], [BX0 + 1.5, 168, 470]]], 'rgba(170,176,182,1)', 2.4); box(BX0, BX0 + 9, 162, 168, 464, 476, [196, 202, 208]);
+    const basin = () => { const M = [[BX1 - .2, 104, 400], [BX1 - .2, 104, 432], [BX1 - .2, 166, 432], [BX1 - .2, 166, 400]];
+      fill(M, '#C9D3D9'); wash(M, [BX1, 166, 404], [BX1, 104, 428], [[0, 'rgba(255,255,255,.5)'], [.5, 'rgba(255,255,255,.08)'], [1, 'rgba(255,255,255,.3)']]);
+      lines([[M[0], M[1]], [M[1], M[2]], [M[2], M[3]], [M[3], M[0]]], 'rgba(150,155,160,.9)', 1.2);
+      box(190, 200, 0, 70, 410, 422, [242, 242, 240]); box(180, BX1, 70, 84, 398, 434, [248, 248, 246], [234, 234, 232]);
+      fill([[184, 84.2, 403], [203, 84.2, 403], [203, 84.2, 429], [184, 84.2, 429]], '#D8DCDF');
+      box(200, 206, 84, 96, 414, 418, [196, 202, 208]); box(193, 206, 93, 96, 415, 417, [196, 202, 208]); lines([[[BX1 - .3, 84.4, 398], [BX1 - .3, 84.4, 434]]], 'rgba(250,250,248,.95)', 2); };
+    const toilet = () => { box(196, BX1, 36, 82, 448, 476, [247, 247, 245], [236, 236, 234]); box(176, 196, 0, 34, 452, 472, [244, 244, 242], [230, 230, 228]);
+      box(171, 196, 34, 38, 450, 474, [250, 250, 248], [238, 238, 236]); box(200, 204, 82, 84, 458, 466, [196, 202, 208]); };
+    shadow(176, BX1, 448, 476, .14, 2); shadow(186, 204, 406, 426, .1, 2);
+    const d2 = (x, z) => (x - C.x) ** 2 + (z - C.z) ** 2;
+    [[d2(194, 416), basin], [d2(188, 462), toilet]].sort((x, y) => y[0] - x[0]).forEach(([, fn]) => fn());
+  }
+
+  // 베란다: 바깥 창(서쪽)과 샷시, 페인트 벽, 돌 타일 바닥과 배수구, 세탁기(남쪽 끝), 빨래 건조대, 방으로 들어가는 미닫이문(동쪽)
+  const LX0 = -56, LX1 = 16, LZ0 = 20, LZ1 = 150, LY0 = 60, LY1 = 184;
+  const BAL_DEF = [
+    {kind:'mold', at:0, grow:1, P:[LX0 + .4, 172, 140], U:[0, 0, -1], V:[0, -1, 0], n:[1, 0, 0], R:10},
+    {kind:'silicone', at:0, grow:1, A:[LX0 + 4.4, LY0 - 2.4, 30], B:[LX0 + 4.4, LY0 - 2.4, 140], J:[0, -2.4, 0], n:9},
+    {kind:'crack', at:2, P:[-24, .3, 88], U:[1, 0, 0], V:[0, 0, 1], n:[0, 1, 0], L:26},
+    {kind:'stain', at:1, grow:1, P:[-6, .3, 126], U:[1, 0, 0], V:[0, 0, 1], n:[0, 1, 0], R:9, col:[140, 120, 90]},
+  ];
+  function balconyScene(a){
+    c.setTransform(SC, 0, 0, SC, 0, 0); c.fillStyle = '#E2E0DA'; c.fillRect(0, 0, W, H);
+    fill([[LX0, CEIL, LZ0], [LX0, CEIL, LZ1], [LX1, CEIL, LZ1], [LX1, CEIL, LZ0]], shade([236, 234, 230], [0, -1, 0]));
+    cellWalls(LX0, LX1, LZ0, LZ1, CEIL).forEach(w => { fill(w.p, shade([230, 227, 220], w.n, .9)); const m = mid(w.p[0], w.p[1]);
+      wash(w.p, [m[0], CEIL, m[2]], [m[0], 0, m[2]], [[0, 'rgba(255,255,255,.08)'], [1, 'rgba(40,30,20,.1)']]); });
+    // 바깥 창: 하늘과 건너편 건물, 샷시 틀
+    const x = LX0 + .2, G = [[x, LY0, 26], [x, LY0, 144], [x, LY1, 144], [x, LY1, 26]], b = bbox(G);
+    if(b){ c.save(); if(path(G)){ c.clip(); sky(b); } c.restore(); }
+    c.save(); c.filter = blur(10); fill([[x + .1, LY0 - 6, 22], [x + .1, LY0 - 6, 148], [x + .1, LY1 + 6, 148], [x + .1, LY1 + 6, 22]], 'rgba(255,250,238,.22)'); c.restore();
+    [26, 56, 86, 116, 144].forEach(z => box(LX0, LX0 + 3.4, LY0, LY1, z - 1.6, z + 1.6, [240, 240, 238], [226, 226, 224]));
+    box(LX0, LX0 + 5, LY0 - 3, LY0, 24, 146, [238, 238, 236], [222, 222, 220]); box(LX0, LX0 + 3.4, LY1, LY1 + 3, 24, 146, [240, 240, 238], [226, 226, 224]);
+    // 바닥
+    fill([[LX0, 0, LZ0], [LX1, 0, LZ0], [LX1, 0, LZ1], [LX0, 0, LZ1]], shade([180, 178, 172], [0, 1, 0])); floorGrid(LX0, LX1, LZ0, LZ1, 22, 'rgba(108,106,100,.55)');
+    fill([[-12, .2, 136], [-4, .2, 136], [-4, .2, 144], [-12, .2, 144]], '#9A9FA4'); lines([0, 1, 2, 3].map(i => [[-10.8 + i * 2, .3, 137], [-10.8 + i * 2, .3, 143]]), 'rgba(40,44,48,.7)', 1);
+    cellEdges(LX0, LX1, LZ0, LZ1, CEIL);
+    // 방으로 들어가는 미닫이문(동쪽 벽, 베란다 쪽 면)
+    const dx = LX1 - .3; fill([[dx, 0, 36], [dx, 0, 94], [dx, 180, 94], [dx, 180, 36]], shade([238, 238, 235], [-1, 0, 0]));
+    [[38, 68], [62, 92]].forEach(([z0, z1]) => { const Q = [[dx - .1, 6, z0], [dx - .1, 6, z1], [dx - .1, 176, z1], [dx - .1, 176, z0]]; fill(Q, shade([214, 222, 226], [-1, 0, 0], .95));
+      lines([[Q[0], Q[1]], [Q[1], Q[2]], [Q[2], Q[3]], [Q[3], Q[0]]], 'rgba(160,162,160,.95)', 2.2); });
+    lines([[[-44, 192, 26], [-44, 192, 144]], [[-24, 192, 26], [-24, 192, 144]]], 'rgba(168,173,178,1)', 2);
+    BAL_DEF.forEach((d, i) => defect(d, i + 60, a));
+    // 세탁기(남쪽 끝, 앞면이 북쪽)
+    shadow(-52, -16, 112, 146, .16, 3); box(-52, -16, 0, 64, 112, 146, [242, 242, 240], [228, 228, 226]);
+    fill([[-52, 54, 111.8], [-16, 54, 111.8], [-16, 64, 111.8], [-52, 64, 111.8]], '#D6D9DC');
+    decal([-34, 30, 111.8], [-1, 0, 0], [0, -1, 0], [0, 0, -1], k => { const R = 12 * k; c.fillStyle = '#C9CDD1'; c.beginPath(); c.arc(0, 0, R, 0, 7); c.fill();
+      const g = c.createRadialGradient(-R * .2, -R * .2, R * .1, 0, 0, R * .78); g.addColorStop(0, '#6E7780'); g.addColorStop(1, '#2F343A'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, R * .78, 0, 7); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = Math.max(.6, k * .5); c.beginPath(); c.arc(0, 0, R * .9, Math.PI * 1.1, Math.PI * 1.6); c.stroke(); });
+  }
+
   // 지금 카메라(C)로 방 전체를 그린다. a = 흠이 진행된 정도, open = 붙박이장 문을 연 상태
   function scene(a, open){
     c.setTransform(SC, 0, 0, SC, 0, 0); c.fillStyle = '#E9E6E0'; c.fillRect(0, 0, W, H);
-    shell(); floor(); edges(); lamp(); windowN(a); door(); backsplash(); outlet();
+    shell(); floor(); edges(); lamp(); windowN(a); door(); bathDoor(); balconyDoor(); backsplash(); outlet();
     DEF.forEach((d, i) => { if(!d.layer) defect(d, i, a); });
     shadow(20, 68, 116, 196, .15); shadow(76, 98, 144, 166, .12, 2); if(!open) shadow(20, 60, 206, 288, .14); shadow(252, 300, 52, 206, .14); shadow(214, 300, 272, 380, .18);
     const d2 = (x, y, z) => (x - C.x) ** 2 + (z - C.z) ** 2 + (y - C.h) ** 2 * .2;
@@ -210,7 +338,8 @@ const ROOM = (() => {
   function render(pid, a = 0){
     const key = `${pid}-${a}`; if(cache.has(key)) return cache.get(key);
     const cv = document.createElement('canvas'); cv.width = W * SC; cv.height = H * SC; c = cv.getContext('2d', {willReadFrequently:true}); C = camera(pid);
-    try{ scene(a, pid === 10); PHOTO.fx.finish(c, rng(19), false); }catch(e){ console.warn('room', pid, e); }
+    const zone = P(pid).zone;
+    try{ if(zone === 'bath') bathScene(a); else if(zone === 'balcony') balconyScene(a); else scene(a, pid === 12); PHOTO.fx.finish(c, rng(19), false); }catch(e){ console.warn('room', pid, e); }
     const out = cv.toDataURL('image/jpeg', .84); cache.set(key, out); c = null; return out;
   }
 
@@ -229,6 +358,8 @@ const ROOM = (() => {
     [[20, 20], [300, 20], [300, 380], [20, 380]].forEach(([x, z]) => cut(E, [x, 0, z], [x, CEIL, z], 6));
     loop([[104, 74, 20.5], [236, 74, 20.5], [236, 196, 20.5], [104, 196, 20.5]], 6);           // 창문
     loop([[30, 0, 379.5], [84, 0, 379.5], [84, 172, 379.5], [30, 172, 379.5]], 5);            // 현관문
+    loop([[108, 0, 379.5], [158, 0, 379.5], [158, 168, 379.5], [108, 168, 379.5]], 5);        // 욕실 문
+    loop([[20.5, 0, 36], [20.5, 0, 94], [20.5, 180, 94], [20.5, 180, 36]], 5);                // 베란다 문
     loop([[20, 62, 116], [68, 62, 116], [68, 62, 196], [20, 62, 196]], 4);                    // 책상
     loop([[60, 0, 206], [60, 0, 288], [60, 190, 288], [60, 190, 206]], 5);                    // 붙박이장
     loop([[250, 74, 50], [250, 74, 208], [250, 0, 208], [250, 0, 50]], 6);                    // 주방

@@ -10,7 +10,7 @@ const backBar = (title, to = 'home', side = '') => `<button class="btn-icon plai
 const OB = [
   {t:'처음엔 방 전체를<br>한 바퀴 찍어요', d:'어디를 어떻게 찍을지 몰라도 괜찮아요. 입주 날 방을 천천히 한 바퀴 비추면, 방 구조를 파악해 도면을 만들어요.',
    art:() => `<div class="ob-card">${planSVG({anim:true, ids:[], cone:false})}</div>`},
-  {t:'찍기 좋은 자리에<br>핀을 꽂아 드려요', d:'방 전체가 빠짐없이 담기는 자리 10곳을 골라요. 핀은 내가 설 자리, 부채꼴은 카메라를 향할 방향이에요.',
+  {t:'찍기 좋은 자리에<br>핀을 꽂아 드려요', d:`방과 욕실, 베란다까지 빠짐없이 담기는 자리 ${ALL.length}곳을 골라요. 핀은 내가 설 자리, 부채꼴은 카메라를 향할 방향이에요.`,
    art:() => `<div class="ob-card">${planSVG({anim:true, cones:true, cone:false, callout:false})}</div>`},
   {t:'핀마다 한 장씩<br>기준 사진을 남겨요', d:'찍는 순간 촬영 일시와 보관 번호가 함께 남아요. 흠이 보이면 가까이 한 장을 덧붙일 수도 있어요.',
    art:() => `<div class="ob-photo"><img alt="" src="${PHOTO.url(2, 'wide', 0)}"><div class="ob-seal">${sealSVG(Date.now())}</div><div class="ob-meta glass"><b>2  창문 쪽 벽</b><span class="num">${fmt(Date.now())}</span></div></div>`},
@@ -65,7 +65,7 @@ VIEWS.home = () => {
     prog = `<div class="segbar mt-16" style="--n:${ids.length}">${ids.map(id => `<i class="${isDone(c, id) ? 'done' : ''}"></i>`).join('')}</div>`;
     cta = `<button class="btn btn-block btn-accent" data-go="guide">이어서 촬영하기</button>`;
   } else if(!m){
-    chip = ['', '핀 10곳 준비 완료']; title = '이제 핀마다 기준 사진을 찍어요'; desc = '도면에 꽂힌 10곳을 순서대로 안내해 드려요. 10분 정도 걸려요.';
+    chip = ['', `핀 ${ALL.length}곳 준비 완료`]; title = '이제 핀마다 기준 사진을 찍어요'; desc = `방, 욕실, 베란다에 꽂힌 ${ALL.length}곳을 순서대로 안내해 드려요. 15분 정도 걸려요.`;
     cta = `<button class="btn btn-block btn-accent" data-act="startMoveIn">입주 촬영 시작하기</button>`;
   } else if(out){
     chip = ['ok', '퇴실 기록 완료']; title = '입주와 퇴실을 같은 자리에서 찍었어요'; desc = '핀을 고르고 두 사진을 밀어 보면 무엇이 달라졌는지 보여요.';
@@ -104,7 +104,7 @@ VIEWS.home = () => {
 const SCAN_MS = 9000;
 const SCAN_TIPS = ['오른쪽으로 천천히 돌아요', '좋아요, 계속 돌아 주세요', '반 바퀴 지났어요', '처음 본 창문까지 돌아요'];
 // 돈 각도 → 지금 화면 가운데에 담기는 곳(방 가운데에서 본 방향)
-const SCAN_FACE = [[33, '창문 쪽 벽'], [88, '주방'], [112, '콘센트 쪽 벽'], [190, '침대 쪽 벽'], [228, '현관'], [278, '붙박이장'], [322, '책상'], [361, '창문 쪽 벽']];
+const SCAN_FACE = [[33, '창문 쪽 벽'], [88, '주방'], [112, '콘센트 쪽 벽'], [176, '침대 쪽 벽'], [200, '욕실 문'], [228, '현관'], [278, '붙박이장'], [306, '책상'], [326, '베란다 문'], [361, '창문 쪽 벽']];
 const scanFace = deg => SCAN_FACE.find(([d]) => deg < d)[1];
 const scanTip = p => SCAN_TIPS[Math.min(3, Math.floor(p / 25))];
 const calmMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -143,8 +143,8 @@ VIEWS.scan = () => {
       : `<div class="scan-row">${radarSVG(0)}<div class="grow"><h2 class="head">방 가운데에 서서<br>한 바퀴 돌아 주세요</h2></div></div>
          <p class="sub mt-12" style="color:#ffffffc0">휴대폰을 가슴 높이로 들고, 제자리에서 오른쪽으로 천천히 360° 돌면 돼요. 이렇게 찍은 화면으로 방 구조를 파악하고, 찍기 좋은 자리를 정해요.</p>
          <button class="btn btn-block btn-white mt-16" data-act="scanStart">찍기 시작</button><p class="cap mt-12" style="color:#ffffff90">모의 화면이에요. 실제로는 휴대폰의 공간 인식으로 도면을 만든다고 가정했어요.</p>`}</div>`}
-    ${done ? `<div class="scan-result"><div class="handle"></div><h2 class="title">찍기 좋은 자리 10곳을 정했어요</h2>
-      <p class="sub mt-4">한 바퀴 찍은 화면으로 방 구조(약 18㎡)를 파악하고, 이 자리에서 찍으면 방 전체가 빠짐없이 담기도록 핀을 꽂았어요. 다음 점검 때도 같은 핀에서 찍어요.</p>
+    ${done ? `<div class="scan-result"><div class="handle"></div><h2 class="title">찍기 좋은 자리 ${ALL.length}곳을 정했어요</h2>
+      <p class="sub mt-4">한 바퀴 찍은 화면으로 방(약 18㎡)과 문 너머 욕실, 베란다까지 구조를 파악하고, 구역마다 빠짐없이 담기도록 핀을 꽂았어요. 다음 점검 때도 같은 핀에서 찍어요.</p>
       <div class="res-plan">${planSVG({anim:true, cones:true, cone:false, callout:false})}</div>
       <button class="btn btn-block btn-accent" data-act="scanOk">핀 따라 촬영 시작</button><button class="btn-text btn-block" data-act="scanAgain">다시 찍기</button></div>` : ''}
   </div>`};
@@ -179,8 +179,8 @@ VIEWS.guide = () => {
     const m = moveIn();
     if(m) return {bar:backBar('촬영'), tabs:true, html:empty('refresh', '입주 기준 사진을 보관하고 있어요', '정기 점검, 계약 연장, 퇴실 때 같은 핀에서 같은 구도로 다시 찍어요.', `<button class="btn btn-accent" data-go="checkup">같은 자리 다시 찍기</button>`)};
     return {bar:backBar('입주 촬영'), tabs:false, html:`<div class="start"><div class="start-plan">${planSVG({cones:true, cone:false, callout:false})}</div>
-      <h2 class="title mt-20">입주 기준 사진을 찍을까요?</h2><p class="sub mt-8">도면의 핀 10곳을 순서대로 안내해 드려요. 방 전체를 덮는 6곳을 먼저 찍고, 놓치기 쉬운 4곳은 마지막에 챙겨요.</p>
-      <div class="note mt-16">${icon('clock')}<span>핀마다 한 장씩, 10분 정도 걸려요. 짐을 들이기 전에 찍는 게 가장 좋아요.</span></div>
+      <h2 class="title mt-20">입주 기준 사진을 찍을까요?</h2><p class="sub mt-8">도면의 핀 ${ALL.length}곳을 방, 욕실, 베란다 순서로 안내해 드려요. 구역 전체를 덮는 ${ALL.filter(id => !P(id).hid).length}곳을 먼저 찍고, 놓치기 쉬운 ${ALL.filter(id => P(id).hid).length}곳은 마지막에 챙겨요.</p>
+      <div class="note mt-16">${icon('clock')}<span>핀마다 한 장씩, 15분 정도 걸려요. 짐을 들이기 전에 찍는 게 가장 좋아요.</span></div>
       <button class="btn btn-block btn-accent mt-20" data-act="startMoveIn">촬영 시작하기</button></div>`};
   }
   const ids = ses.ids || ALL, skipped = ses.skipped || [], again = ses.type !== 'movein';
@@ -191,12 +191,12 @@ VIEWS.guide = () => {
   const ref = again ? refShot(p.id) : null;
   // 이전·다음 핀으로 넘길 수 있는지(넘기기 버튼과 좌우 밀기가 함께 쓴다)
   const canGo = dir => { const i = ids.indexOf(ui.sel); return !allDone && i >= 0 && i + dir >= 0 && i + dir < ids.length; };
-  const banner = allDone ? '' : (!visLeft && hidLeft) ? `<div class="note accent mb-12">${icon('info')}<span>방 전체를 덮는 자리는 다 찍었어요. 이제 <b>놓치기 쉬운 ${hidLeft}곳</b>만 남았어요.</span></div>`
+  const banner = allDone ? '' : (!visLeft && hidLeft) ? `<div class="note accent mb-12">${icon('info')}<span>구역 전체를 덮는 자리는 다 찍었어요. 이제 <b>놓치기 쉬운 ${hidLeft}곳</b>만 남았어요.</span></div>`
     : (!todo.length && left.length) ? `<div class="note accent mb-12">${icon('info')}<span>건너뛴 핀 ${left.length}곳이 남았어요. 지금 찍거나 촬영을 마칠 수 있어요.</span></div>` : '';
   const sheet = allDone
     ? `<div class="done-mini"><span class="done-ic">${icon('check')}</span><div><h2 class="title">핀 ${ids.length}곳을 모두 찍었어요</h2><p class="sub mt-4">촬영을 마치면 기록을 보관하고 시각을 확정해요.</p></div></div>
        <button class="btn btn-block btn-accent mt-16" data-act="finish">촬영 마치고 보관하기</button>`
-    : `${banner}<div class="row top between"><div class="grow"><p class="cap g-cap">${p.hid ? '놓치기 쉬운 곳' : '방 전체를 덮는 자리'}${dn ? '<span class="chip chip-ok">찍음</span>' : skipped.includes(p.id) ? '<span class="chip">건너뜀</span>' : ''}</p><h2 class="title g-title">${pinMark(p.id, {size:30})}<span>${p.name}</span></h2></div>
+    : `${banner}<div class="row top between"><div class="grow"><p class="cap g-cap">${zoneName(p)}, ${p.hid ? '놓치기 쉬운 곳' : '전체를 덮는 자리'}${dn ? '<span class="chip chip-ok">찍음</span>' : skipped.includes(p.id) ? '<span class="chip">건너뜀</span>' : ''}</p><h2 class="title g-title">${pinMark(p.id, {size:30})}<span>${p.name}</span></h2></div>
          <div class="g-pager" role="group" aria-label="핀 넘기기"><button class="g-step" data-act="pinPrev" aria-label="이전 핀" ${canGo(-1) ? '' : 'disabled'}>${icon('chevL')}</button><span class="num"><b>${ids.indexOf(p.id) + 1}</b> / ${ids.length}</span><button class="g-step" data-act="pinNext" aria-label="다음 핀" ${canGo(1) ? '' : 'disabled'}>${icon('chevR')}</button></div></div>
        <div class="g-info mt-12"><div class="facts"><div class="fact">${icon('stand')}<div><p class="cap">서는 곳</p><p class="body">${p.stand}</p></div></div><div class="fact">${icon('eye')}<div><p class="cap">바라볼 곳</p><p class="body">${p.face}</p></div></div></div>
          <figure class="ex"><img alt="${p.name} ${ref ? '입주 때 사진' : '예시 구도'}" src="${ref ? imgOf(ref) : PHOTO.url(p.id, 'wide', 0)}"><figcaption>${ref ? '입주 때' : '예시'}</figcaption></figure></div>
@@ -223,6 +223,6 @@ VIEWS.listSheet = () => {
     return `<button class="cell" data-pick="${id}"><span class="pnum ${p.hid ? 'hid' : ''} ${dn ? 'done' : ''}">${dn ? icon('check') : id}</span><span class="grow"><b class="head">${p.name}</b><span class="cap" style="display:block">${dn ? '기준 사진을 찍었어요' : sk ? '건너뛴 핀이에요' : p.face}</span></span>${icon('chevR', 'chev')}</button>`; };
   const vis = ids.filter(id => !P(id).hid), hid = ids.filter(id => P(id).hid);
   return `<div class="handle"></div><h2 class="title">찍을 핀 ${ids.length}곳</h2><p class="sub mt-4">핀을 누르면 도면에서 설 자리와 방향을 보여 줘요.</p>
-    ${vis.length ? `<p class="cap mt-20 mb-8">방 전체를 덮는 자리</p><div class="group flat">${vis.map(row).join('')}</div>` : ''}
+    ${vis.length ? `<p class="cap mt-20 mb-8">구역 전체를 덮는 자리(방, 욕실, 베란다 순)</p><div class="group flat">${vis.map(row).join('')}</div>` : ''}
     ${hid.length ? `<p class="cap mt-20 mb-8">놓치기 쉬운 곳, 마지막에 챙겨요</p><div class="group flat">${hid.map(row).join('')}</div>` : ''}`;
 };

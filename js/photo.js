@@ -125,6 +125,12 @@ const PHOTO = (() => {
       for(let k = 0; k < 5; k++){ a += (r() - .5) * .7; x += Math.cos(a) * R * .22 * o.f; y += Math.sin(a) * R * .22 * o.f; c.lineTo(x, y); } c.stroke(); }
     c.restore();
   }
+  // 타일·바닥 금: 꺾이며 이어지는 선과 짧은 가지, 시간이 지나면 길어진다
+  function crack(c, r, cx, cy, len, ang, o){ const L = len * o.f, pts = [[cx - Math.cos(ang) * L / 2, cy - Math.sin(ang) * L / 2]];
+    for(let i = 1; i <= 14; i++){ const p = pts[i - 1], a = ang + (r() - .5) * .9; pts.push([p[0] + Math.cos(a) * L / 14, p[1] + Math.sin(a) * L / 14]); }
+    const draw = (col, w) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); };
+    c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; draw('rgba(255,255,255,.6)', 5); draw(`rgba(58,58,56,${Math.min(.95, .7 * o.k).toFixed(2)})`, 2.2);
+    const b = pts[6]; c.beginPath(); c.moveTo(b[0], b[1]); c.lineTo(b[0] + L * .12, b[1] + L * .22); c.lineTo(b[0] + L * .16, b[1] + L * .34); c.lineWidth = 1.4; c.stroke(); c.restore(); }
   function soot(c, cx, cy, R, k){ c.save(); c.filter = `blur(${R * .2}px)`; const g = c.createRadialGradient(cx, cy - R * .3, 0, cx, cy - R * .3, R * 1.2);
     g.addColorStop(0, `rgba(35,30,26,${.55 * k})`); g.addColorStop(1, 'rgba(35,30,26,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(cx, cy - R * .35, R * .75, R * 1.25, 0, 0, TAU); c.fill(); c.restore(); }
   function burn(c, o, cx, cy, R, sq){ R *= o.f; c.save(); c.filter = `blur(${R * .08}px)`; c.lineWidth = R * .18; c.strokeStyle = `rgba(110,72,40,${.42 * o.k})`;
@@ -193,6 +199,21 @@ const PHOTO = (() => {
       mel(80, 70, 290, 490); poly(c, [[0, 262], [450, 262], [370, 222], [80, 222]], '#D9D4CA'); c.fillStyle = '#BEB8AD'; c.fillRect(0, 262, W, 12);
       const g = c.createLinearGradient(0, 122, 0, 132); g.addColorStop(0, '#F0F2F4'); g.addColorStop(1, '#8C9298'); c.fillStyle = g; c.fillRect(80, 122, 290, 9);
       hole(c, r, o, 215, 410, 18); scratches(c, r, o, 245, 460, 60); dim(c, .3); },
+    // 아래 셋은 욕실·베란다 핀의 근접 사진(장면 번호이지 핀 번호가 아니다. CLOSE_OF 참고)
+    11(c, r, o){ c.fillStyle = '#EEF0F0'; c.fillRect(0, 0, W, H); c.strokeStyle = 'rgba(150,156,160,.6)'; c.lineWidth = 3;
+      for(let y = 40; y < H; y += 190){ c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); } [120, 380].forEach(x => { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); });
+      const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, 'rgba(255,255,255,.35)'); g.addColorStop(.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.06)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      crack(c, r, 235, 300, 300, -.18, o); },
+    12(c, r, o){ wall(c, r, 0, 0, W, H, '#E6E3DC'); c.fillStyle = 'rgba(0,0,0,.08)'; c.fillRect(300, 0, 150, 470);
+      frameH(c, 0, 470, W, 40); c.fillStyle = '#C9CCCE'; c.fillRect(0, 510, W, 90); mold(c, r, 300, 210, 120 * o.f, o.k); },
+    13(c, r, o){ tiles(c, 0, 0, W, 330); c.fillStyle = '#BFC1BF'; c.fillRect(0, 330, W, H - 330); c.strokeStyle = 'rgba(110,112,110,.55)'; c.lineWidth = 1.5;
+      for(let x = 0; x < W; x += 56){ c.beginPath(); c.moveTo(x, 330); c.lineTo(x, H); c.stroke(); } for(let y = 386; y < H; y += 56){ c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+      c.fillStyle = '#F6F6F3'; c.fillRect(0, 318, W, 22); c.fillStyle = 'rgba(0,0,0,.08)'; c.fillRect(0, 336, W, 4);
+      // 실리콘 위 곰팡이 점: 같은 순서로 만들어 퇴실 사진이 입주 사진의 점을 포함한다
+      const n = Math.round(60 * (1 + o.a * o.a * .9)); for(let i = 0; i < n; i++){ const x = o.rx() * W, y = 314 + o.rx() * 30, R = 1.2 + o.rx() * 4.2, s = o.rx(), al = o.rx();
+        c.fillStyle = `rgba(${30 + s * 20},${36 + s * 14},28,${(.35 + al * .5).toFixed(2)})`; c.beginPath(); c.arc(x, y, R, 0, TAU); c.fill(); }
+      c.fillStyle = '#A3A8AD'; c.fillRect(300, 470, 150, 130); c.fillStyle = 'rgba(40,44,48,.75)'; for(let x = 312; x < W; x += 18) c.fillRect(x, 482, 6, 106);
+      stain(c, r, 330, 500, 70 * o.f, [150, 96, 50], o.k); },
   };
   function dim(c, a){ const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `rgba(0,0,0,${a * .4})`); g.addColorStop(1, `rgba(0,0,0,${a})`); c.fillStyle = g; c.fillRect(0, 0, W, H); }
 
@@ -215,7 +236,8 @@ const PHOTO = (() => {
   }
 
   // 기준 사진(wide)은 3D 방 렌더러가, 흠을 가까이 찍은 사진(close)은 아래 장면이 그린다
-  const CLOSE_OF = {1:1, 2:5, 3:4, 4:6, 5:1, 6:2, 7:7, 8:8, 9:9, 10:10};
+  // 핀 → 근접 장면. 7 욕실 타일 금, 8 베란다 결로 곰팡이, 13 욕실 실리콘 곰팡이와 배수구 녹
+  const CLOSE_OF = {1:1, 2:5, 3:4, 4:6, 5:1, 6:2, 7:11, 8:12, 9:7, 10:8, 11:9, 12:10, 13:13};
   function url(pid, variant = 'wide', a = 0){
     if(variant !== 'close') return ROOM.render(pid, a);
     const key = `${pid}-${variant}-${a}`; if(cache.has(key)) return cache.get(key);

@@ -45,26 +45,40 @@ function pinMark(id, {size = 28, label = false} = {}){
     + `<circle class="pm-dot" cx="16" cy="16" r="9.5"/><text class="pm-num" x="16" y="19.9">${id}</text></svg><span class="sr">${id}번 핀</span>${label ? `<b>${p.name}</b>` : ''}</span>`;
 }
 
+// 도면 보이는 범위: 방(20~300 × 20~380) + 서쪽 베란다(-56~) + 남쪽 욕실(~488)과 벽 두께
+const PLAN_VB = [-72, 0, 392, 504];
 function planSVG({session = null, sel = null, ids = null, interactive = false, marked = null, cone = true, callout = true, anim = false, cones = false, cls = ''} = {}){
   const list = POINTS.filter(p => !ids || ids.includes(p.id));
   const sp = sel ? P(sel) : null;
   const L = (x, y, t, c = '') => `<text class="pl-lbl ${c}" x="${x}" y="${y}">${t}</text>`;
-  let s = `<svg class="plan ${anim ? 'anim' : ''} ${cls}" viewBox="0 0 320 400" role="img" aria-label="스캔으로 만든 원룸 도면. 번호 핀은 촬영할 때 서는 자리입니다.">
+  let s = `<svg class="plan ${anim ? 'anim' : ''} ${cls}" viewBox="${PLAN_VB.join(' ')}" role="img" aria-label="스캔으로 만든 원룸 도면(방, 욕실, 베란다). 번호 핀은 촬영할 때 서는 자리입니다.">
   <defs><pattern id="pl-tile" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M8 0H0V8" fill="none" stroke="var(--line-2)" stroke-width=".6"/></pattern>
+  <pattern id="pl-tile2" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M14 0H0V14" fill="none" stroke="var(--line-2)" stroke-width=".6"/></pattern>
   <pattern id="pl-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="var(--line-2)" stroke-width="1"/></pattern>
   ${sp && cone ? `<linearGradient id="pl-cone" gradientUnits="userSpaceOnUse" x1="${sp.sx}" y1="${sp.sy}" x2="${sp.tx}" y2="${sp.ty}"><stop offset="0" stop-color="var(--accent)" stop-opacity=".4"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".06"/></linearGradient>` : ''}</defs>
   <rect class="pl-floor" x="20" y="20" width="280" height="360"/>
+  <rect class="pl-floor pl-zone" x="100" y="388" width="108" height="100"/><rect class="pl-floor pl-zone" x="-56" y="20" width="68" height="130"/>
   <rect x="20" y="330" width="76" height="50" fill="url(#pl-tile)" class="pl-fade"/>
+  <rect x="100" y="388" width="108" height="100" fill="url(#pl-tile)" class="pl-fade"/><rect x="-56" y="20" width="68" height="130" fill="url(#pl-tile2)" class="pl-fade"/>
   <g class="pl-furn pl-fade">
     <rect x="20" y="120" width="46" height="72" rx="2"/><circle cx="86" cy="156" r="10"/>
     <rect x="20" y="206" width="40" height="82" rx="1"/><rect x="20" y="206" width="40" height="82" fill="url(#pl-hatch)" stroke="none"/>
     <rect x="252" y="52" width="48" height="154" rx="2"/><rect class="pl-in" x="260" y="70" width="32" height="42" rx="6"/><circle class="pl-in" cx="276" cy="150" r="9"/><circle class="pl-in" cx="276" cy="178" r="9"/>
     <rect x="214" y="276" width="86" height="104" rx="4"/><rect class="pl-in" x="222" y="284" width="70" height="22" rx="6"/>
+    <rect x="180" y="398" width="28" height="36" rx="7"/><ellipse class="pl-in" cx="195" cy="416" rx="8" ry="11"/>
+    <rect x="196" y="446" width="12" height="32" rx="2"/><ellipse cx="184" cy="462" rx="13" ry="10"/><ellipse class="pl-in" cx="183" cy="462" rx="7" ry="5.5"/>
+    <rect class="pl-in" x="117" y="463" width="8" height="8" rx="1"/>
+    <rect x="-52" y="112" width="36" height="34" rx="3"/><circle class="pl-in" cx="-34" cy="129" r="11"/>
   </g>
-  <g class="pl-fade">${L(43, 160, '책상')}${L(40, 251, '붙박이장', 'xs')}${L(276, 222, '주방')}${L(257, 348, '침대')}${L(138, 36, '창문')}${L(50, 375, '현관')}${L(178, 186, '18㎡', 'xs')}</g>
-  <path class="pl-wall" d="M110 16H16V384H28M84 384H304V16H230"/>
+  <g class="pl-fade">${L(43, 160, '책상')}${L(40, 251, '붙박이장', 'xs')}${L(276, 222, '주방')}${L(257, 348, '침대')}${L(138, 36, '창문')}${L(50, 375, '현관')}${L(178, 186, '18㎡', 'xs')}
+    ${L(150, 446, '욕실')}${L(-22, 76, '베란다')}${L(-34, 106, '세탁기', 'xs')}</g>
+  <path class="pl-wall" d="M110 16H16V38M16 92V384H28M84 384H108M158 384H304V16H230"/>
+  <path class="pl-wall" d="M96 384V492H212V384"/><path class="pl-wall" d="M16 16H-60V154H16"/>
   <rect class="pl-win" x="110" y="12.5" width="120" height="7"/><line class="pl-winl" x1="110" y1="16" x2="230" y2="16"/>
-  <path class="pl-door" d="M84 380A54 54 0 0 0 30 326"/><line class="pl-leaf" x1="30" y1="380" x2="30" y2="326"/>`;
+  <rect class="pl-win" x="-63.5" y="30" width="7" height="112"/><line class="pl-winl" x1="-60" y1="30" x2="-60" y2="142"/>
+  <path class="pl-door" d="M84 380A54 54 0 0 0 30 326"/><line class="pl-leaf" x1="30" y1="380" x2="30" y2="326"/>
+  <path class="pl-door" d="M108 388A50 50 0 0 0 158 438"/><line class="pl-leaf" x1="158" y1="388" x2="158" y2="438"/>
+  <line class="pl-leaf" x1="13" y1="38" x2="13" y2="68"/><line class="pl-leaf" x1="19" y1="62" x2="19" y2="92"/>`;
 
   // 핀 전체의 시야(방이 빠짐없이 담기는지 보여 주기)
   if(cones) list.forEach((p, i) => { const a = Math.atan2(p.ty - p.sy, p.tx - p.sx), d = Math.min(150, Math.hypot(p.tx - p.sx, p.ty - p.sy)), w = .5;
@@ -80,13 +94,13 @@ function planSVG({session = null, sel = null, ids = null, interactive = false, m
     const dn = isDone(session, p.id), sk = !!(session && (session.skipped || []).includes(p.id) && !dn), on = sel === p.id, mk = !!(marked && marked.has(p.id));
     const state = dn ? '촬영 완료' : sk ? '건너뜀' : '촬영 전';
     s += `<g class="pin${p.hid ? ' hid' : ''}${dn ? ' done' : ''}${sk ? ' skip' : ''}${on ? ' sel' : ''}${mk ? ' mk' : ''}" transform="translate(${p.sx} ${p.sy})" style="--d:${300 + i * 70}ms"
-      ${interactive ? `tabindex="0" role="button" data-pid="${p.id}"` : ''} aria-label="${p.id}번 ${p.name}${p.hid ? ', 놓치기 쉬운 곳' : ''}, ${state}${mk ? ', 선택됨' : ''}">
-      <g class="pin-in">${on ? '<circle class="pin-halo" r="21"/>' : ''}${mk ? '<circle class="pin-mk" r="17"/>' : ''}<circle class="pin-hit" r="20"/><circle class="pin-bg" r="11.5"/><text class="pin-num" y="4">${p.id}</text>
-      ${dn ? '<g class="pin-ok" transform="translate(8.5 -8.5)"><circle r="5.6"/><path d="M-2.5 .1l1.7 1.7L2.7-1.9"/></g>' : ''}${mk ? '<g class="pin-ok mk" transform="translate(8.5 -8.5)"><circle r="5.6"/><path d="M-2.5 .1l1.7 1.7L2.7-1.9"/></g>' : ''}</g></g>`;
+      ${interactive ? `tabindex="0" role="button" data-pid="${p.id}"` : ''} aria-label="${p.id}번 ${p.name}, ${zoneName(p)}${p.hid ? ', 놓치기 쉬운 곳' : ''}, ${state}${mk ? ', 선택됨' : ''}">
+      <g class="pin-in">${on ? '<circle class="pin-halo" r="23"/>' : ''}${mk ? '<circle class="pin-mk" r="19"/>' : ''}<circle class="pin-hit" r="22"/><circle class="pin-bg" r="13"/><text class="pin-num" y="4.6">${p.id}</text>
+      ${dn ? '<g class="pin-ok" transform="translate(9.5 -9.5)"><circle r="5.6"/><path d="M-2.5 .1l1.7 1.7L2.7-1.9"/></g>' : ''}${mk ? '<g class="pin-ok mk" transform="translate(9.5 -9.5)"><circle r="5.6"/><path d="M-2.5 .1l1.7 1.7L2.7-1.9"/></g>' : ''}</g></g>`;
   });
   if(sp && callout && list.includes(sp)){
     const t = `${sp.id}  ${sp.name}`, w = textW(t) + 22;
-    let x = Math.min(Math.max(sp.sx, w / 2 + 4), 316 - w / 2), y = sp.sy - 31; if(y < 16) y = sp.sy + 31;
+    let x = Math.min(Math.max(sp.sx, PLAN_VB[0] + w / 2 + 4), PLAN_VB[0] + PLAN_VB[2] - 4 - w / 2), y = sp.sy - 31; if(y < 16) y = sp.sy + 31;
     s += `<g class="pl-callout" transform="translate(${x.toFixed(1)} ${y})"><rect x="${(-w / 2).toFixed(1)}" y="-12" width="${w.toFixed(1)}" height="24" rx="12"/><text y="4.3">${esc(t)}</text></g>`;
   }
   return s + '</svg>';

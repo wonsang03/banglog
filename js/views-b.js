@@ -82,7 +82,7 @@ VIEWS.records = () => {
   const key = `${pid}-${b ? b.s.id : ''}`;
   return {bar:'<div class="ttl">기록</div>', large:true, tabs:true, after:changed => recAfter(changed, key), html:`
     ${map}
-    <div class="row between mt-24 rec-title"><div class="row">${pinMark(p.id, {size:38})}<div><p class="cap">${p.id}번 핀, ${p.hid ? '놓치기 쉬운 곳' : '방 전체를 덮는 자리'}</p><h2 class="title">${p.name}</h2></div></div><span class="chip">${rows.length}번 찍음</span></div>
+    <div class="row between mt-24 rec-title"><div class="row">${pinMark(p.id, {size:38})}<div><p class="cap">${p.id}번 핀, ${zoneName(p)}, ${p.hid ? '놓치기 쉬운 곳' : '전체를 덮는 자리'}</p><h2 class="title">${p.name}</h2></div></div><span class="chip">${rows.length}번 찍음</span></div>
     <div class="mt-12">${cmp}</div>${vs}
     ${rows.length >= 2 ? '<p class="cap mt-12">같은 핀에서 같은 구도로 찍은 사진이에요. 사진을 좌우로 밀어 비교하고, 두 손가락으로 벌리거나 두 번 눌러 확대해 보세요.</p>' : ''}
     ${pins}
@@ -120,7 +120,7 @@ VIEWS.checkup = () => {
     <div class="sec-title"><h2>어느 핀에서 찍을까요?</h2><span class="cap">${n}곳</span></div>
     <div class="seg" role="group" aria-label="찍을 범위"><button data-chk="all" aria-pressed="${ui.chk === 'all'}">모든 핀 ${ALL.length}곳</button><button data-chk="pick" aria-pressed="${ui.chk === 'pick'}">핀 고르기</button></div>
     <div class="card pad-0 chk-plan mt-12">${planSVG({session:m, marked:ui.chk === 'all' ? new Set(ALL) : ui.changed, interactive:ui.chk === 'pick', cone:false, callout:false})}</div>
-    <p class="cap mt-8">${ui.chk === 'pick' ? '도면에서 핀을 눌러 골라 주세요.' : '입주 때 찍은 핀 10곳을 같은 순서로 안내해 드려요.'} 카메라에서 입주 사진을 겹쳐 보여 드려 같은 구도로 찍을 수 있어요.</p>
+    <p class="cap mt-8">${ui.chk === 'pick' ? '도면에서 핀을 눌러 골라 주세요.' : `입주 때 찍은 핀 ${ALL.length}곳을 같은 순서로 안내해 드려요.`} 카메라에서 입주 사진을 겹쳐 보여 드려 같은 구도로 찍을 수 있어요.</p>
     <button class="btn btn-block btn-accent mt-20" data-act="startCheck" ${n ? '' : 'disabled'}>${n ? `핀 ${n}곳 다시 찍기` : '찍을 핀을 골라 주세요'}</button>`};
 };
 
