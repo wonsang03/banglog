@@ -78,6 +78,8 @@ VIEWS.records = () => {
     : `<div class="card">${empty('image', '이 핀은 아직 찍지 않았어요', '도면이나 아래 사진 줄에서 다른 핀을 골라 보세요.')}</div>`;
   const vs = rows.length >= 2 ? `<div class="vs"><div class="vs-side"><span class="cap">기준</span><b>${TYPE[a.s.type]}</b><span class="cap num">${fmtM(a.shot.ts)}</span></div>
       <div class="vs-side r"><span class="cap">비교할 시점</span><div class="vs-pick">${rows.slice(1).map(r => `<button class="pill sm" aria-pressed="${r === b}" data-cmpr="${r.s.id}">${TYPE[r.s.type]}</button>`).join('')}</div><span class="cap num">${fmtM(b.shot.ts)}</span></div></div>` : '';
+  const tips = careOfPin(pid);
+  const care = tips.length ? `<section class="card care-card"><h2>이 자리 관리 방법</h2><div class="group flat">${tips.map(careRow).join('')}</div><button class="btn-text" data-go="care">관리 방법 전체 보기</button></section>` : '';
   const closes = rows.filter(r => r.close);
   const key = `${pid}-${b ? b.s.id : ''}`;
   return {bar:'<div class="ttl">기록</div>', large:true, tabs:true, after:changed => recAfter(changed, key), html:`
@@ -85,6 +87,7 @@ VIEWS.records = () => {
     <div class="row between mt-24 rec-title"><div class="row">${pinMark(p.id, {size:38})}<div><p class="cap">${p.id}번 핀, ${zoneName(p)}, ${p.hid ? '놓치기 쉬운 곳' : '전체를 덮는 자리'}</p><h2 class="title">${p.name}</h2></div></div><span class="chip">${rows.length}번 찍음</span></div>
     <div class="mt-12">${cmp}</div>${vs}
     ${rows.length >= 2 ? '<p class="cap mt-12">같은 핀에서 같은 구도로 찍은 사진이에요. 사진을 좌우로 밀어 비교하고, 두 손가락으로 벌리거나 두 번 눌러 확대해 보세요.</p>' : ''}
+    ${care}
     ${pins}
     ${closes.length ? `<div class="sec-title"><h2>가까이 찍은 사진</h2><span class="cap">${closes.length}장</span></div><div class="strip">${closes.map(r => `<div class="strip-item"><span class="strip-ph">${lazyImg(r.close)}</span><b>${TYPE[r.s.type]}</b><span class="cap num">${fmtS(r.close.ts)}</span></div>`).join('')}</div>` : ''}
     ${rows.length ? `<div class="sec-title"><h2>시점별 기록</h2></div><ol class="tl">${rows.slice().reverse().map(r => `<li class="tl-row static"><span class="tl-ph">${lazyImg(r.shot)}</span><span class="grow"><b class="head">${TYPE[r.s.type]}</b><span class="cap num">촬영 ${fmt(r.shot.ts)}</span><span class="cap num">${r.shot.no}</span></span><span class="chip chip-ok">${icon('shield')}보관됨</span></li>`).join('')}</ol>` : ''}
