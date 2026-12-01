@@ -24,7 +24,8 @@ function bindCompare(el, key){
   // 처음 한 번 뜨는 조작 안내: 사진을 만지거나 확대 버튼을 누르면 사라지고 다시 나오지 않는다
   const dismissTip = () => { const tip = el.querySelector('.cmp-tip'); if(!tip) return; tip.remove(); S.seen = S.seen || {}; S.seen.cmpTip = true; saveState(); };
   const zb = el.querySelector('.cmp-zoom');
-  if(zb) zb.addEventListener('click', ev => { ev.stopPropagation(); dismissTip(); zoomAt(2, el.offsetWidth / 2, el.offsetHeight / 2); });
+  // 확대 버튼은 확대하면 숨는다. 키보드 초점이 사라지지 않게 "원래 크기"로 옮기고, 되돌리면 다시 확대 버튼으로
+  if(zb) zb.addEventListener('click', ev => { ev.stopPropagation(); dismissTip(); zoomAt(2, el.offsetWidth / 2, el.offsetHeight / 2); const r = el.querySelector('.cmp-reset'); if(r) r.focus(); });
   el.addEventListener('pointerdown', e => {
     if(e.target.closest('.cmp-reset, .cmp-zoom')) return;
     dismissTip();
@@ -76,7 +77,7 @@ function bindCompare(el, key){
   }, {passive:false});
   // 두 손가락은 확대·이동에 쓴다. touch-action:pan-y라도 두 손가락 세로 이동을 브라우저가 스크롤로 가져가지 않게 막는다(한 손가락 세로 스크롤은 그대로)
   el.addEventListener('touchmove', e => { if(e.touches && e.touches.length > 1 && e.cancelable) e.preventDefault(); }, {passive:false});
-  const rs = el.querySelector('.cmp-reset'); if(rs) rs.addEventListener('click', ev => { ev.stopPropagation(); unzoom(); });
+  const rs = el.querySelector('.cmp-reset'); if(rs) rs.addEventListener('click', ev => { ev.stopPropagation(); unzoom(); if(zb) zb.focus(); });
 }
 
 // 아래에서 올라오는 창: 손잡이(창 위쪽 전체 폭 40px)를 아래로 끌면 따라 내려오고, 충분히 내리거나 빠르게 내리면 닫힌다

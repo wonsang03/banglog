@@ -110,7 +110,7 @@ const REASONS = {checkup:['calendar', '정기 점검', '1년마다 모든 핀에
 VIEWS.checkup = () => {
   const m = moveIn();
   if(!m) return {bar:'<div class="ttl">다시 찍기</div>', large:true, tabs:true, html:empty('bell', '입주 기준 사진이 있어야 해요', '입주 촬영을 마치면 1년 뒤 같은 핀에서 다시 찍도록 알려 드려요.', S.scanned ? `<button class="btn btn-accent" data-go="guide">입주 촬영하기</button>` : `<button class="btn btn-accent" data-go="scan">방 전체 찍기</button>`)};
-  const due = new Date(m.date); due.setFullYear(due.getFullYear() + 1); const days = Math.ceil((due - Date.now()) / 864e5);
+  const due = new Date(m.date); due.setFullYear(due.getFullYear() + 1); const days = daysTo(due.getTime());
   const n = ui.chk === 'all' ? ALL.length : ui.changed.size;
   return {bar:'<div class="ttl">다시 찍기</div>', large:true, tabs:true, html:`
     <section class="card dday"><div class="row between top"><div><p class="cap">다음 정기 점검</p><p class="dday-num num${days < 0 ? ' late' : ''}">${days > 0 ? `D-${days}` : days === 0 ? '오늘' : `D+${-days}`}</p><p class="sub">${fmtD(due.getTime())}${days > 0 ? '' : days === 0 ? ', 같은 자리에서 다시 찍을 때가 됐어요' : `, 정기 점검 시기가 ${-days}일 지났어요`}</p></div>

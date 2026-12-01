@@ -35,19 +35,20 @@ VIEWS.onboard = () => {
 
 // ── 홈: 지금 할 일 하나 + 계약 기간 타임라인 + 핀별 최근 사진
 const addYear = (t, n) => { const d = new Date(t); d.setFullYear(d.getFullYear() + n); return d.getTime(); };
+// 오늘부터 그 날까지 달력 날짜 수(시각은 보지 않는다). 지난 날은 음수
+const daysTo = t => { const a = new Date(Date.now()), b = new Date(t); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); return Math.round((b - a) / 864e5); };
 const fmtS = t => { const d = new Date(t); return `${String(d.getFullYear()).slice(2)}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`; };
 function leaseCard(m){
   const start = m.date, end = Math.max(addYear(start, 2), ...S.sessions.map(s => s.date)), now = Date.now(), pos = t => Math.max(0, Math.min(100, (t - start) / (end - start) * 100));
   const nodes = sorted().map(s => ({t:s.date, label:TYPE[s.type]}));
   const due = addYear(start, 1); if(!S.sessions.some(s => s.type !== 'movein' && Math.abs(s.date - due) < 60 * 864e5)) nodes.push({t:due, label:'정기 점검', plan:1});
   nodes.push({t:addYear(start, 2), label:'계약 만료', plan:1}); nodes.sort((x, y) => x.t - y.t);
-  // 날짜순 세로 목록: 지난 일정(체크) → 오늘(주황) → 남은 일정(남은 날). 오늘 일정이 있으면 그 줄에 "오늘" 표시
-  const day = t => new Date(t).toDateString(), today = day(now), hasToday = nodes.some(n => day(n.t) === today);
-  const left = t => Math.ceil((t - now) / 864e5);
-  const row = n => { const past = n.t <= now || day(n.t) === today, isToday = day(n.t) === today;
-    return `<li class="${past ? 'past' : 'plan'}${isToday ? ' today' : ''}"><i>${past ? icon('check') : ''}</i><b>${n.label}${isToday ? '<span class="chip chip-accent">오늘</span>' : ''}</b><span class="num">${fmtS(n.t)}${past ? '' : `<em>${left(n.t)}일 남음</em>`}</span></li>`; };
+  // 날짜순 세로 목록: 지난 일정(체크) → 오늘(주황) → 남은 일정(남은 날). 오늘 일정이 있으면 그 줄에 "오늘" 표시.
+  // 아직 안 찍은 계획 일정은 날짜가 지나도 체크하지 않고 "N일 지남"으로 남긴다(due)
+  const row = n => { const d = daysTo(n.t), cls = n.plan ? (d > 0 ? 'plan' : 'due') : 'past', note = !n.plan || !d ? '' : d > 0 ? `${d}일 남음` : `${-d}일 지남`;
+    return `<li class="${cls}${d === 0 ? ' today' : ''}"><i>${cls === 'past' ? icon('check') : ''}</i><b>${n.label}${d === 0 ? '<span class="chip chip-accent">오늘</span>' : ''}</b><span class="num">${fmtS(n.t)}${note ? `<em>${note}</em>` : ''}</span></li>`; };
   const nowRow = `<li class="now"><i></i><b>오늘</b><span class="num">${fmtS(now)}</span></li>`;
-  const pastN = nodes.filter(n => n.t <= now || day(n.t) === today), futN = nodes.filter(n => !(n.t <= now || day(n.t) === today));
+  const pastN = nodes.filter(n => daysTo(n.t) <= 0), futN = nodes.filter(n => daysTo(n.t) > 0), hasToday = nodes.some(n => daysTo(n.t) === 0);
   return `<section class="card lease"><div class="row between"><h2 class="head">계약 기간</h2><span class="cap num">${fmtS(start)} ~ ${fmtS(addYear(start, 2))}</span></div>
     <div class="lease-prog" role="img" aria-label="계약 기간 ${Math.round(pos(now))}% 지남"><i style="width:${pos(now).toFixed(1)}%"></i></div>
     <ol class="lease-list">${pastN.map(row).join('')}${hasToday ? '' : nowRow}${futN.map(row).join('')}</ol></section>`;
@@ -203,7 +204,10 @@ VIEWS.guide = () => {
        <div class="row mt-16"><button class="btn btn-ghost" data-act="skip" ${dn ? 'disabled' : ''}>나중에</button><button class="btn btn-accent grow" data-shoot="${p.id}">${icon('camera')}${dn ? '다시 찍기' : '이 자리에서 찍기'}</button></div>`;
   // 안내 창을 좌우로 밀면 이번 촬영의 핀 순서대로 이전·다음 핀
   const slide = ui.slide > 0 ? ' in-r' : ui.slide < 0 ? ' in-l' : '';
-  const after = () => { ui.slide = 0; bindGuideSwipe($('.g-sheet'), stepPin, canGo); };
+  const after = () => { ui.slide = 0; bindGuideSwipe($('.g-sheet'), stepPin, canGo);
+    // 넘기기 버튼을 누른 뒤: 같은 버튼에 초점, 끝에 닿아 그 버튼이 꺼졌으면 반대쪽 버튼에
+    if(ui.focusStep){ const btn = a => $(`.g-sheet [data-act="${a}"]`), b = btn(ui.focusStep), o = btn(ui.focusStep === 'pinNext' ? 'pinPrev' : 'pinNext'); ui.focusStep = null;
+      const t = b && !b.disabled ? b : o && !o.disabled ? o : null; if(t) t.focus(); } };
   return {bar:backBar(`${TYPE[ses.type]} 촬영`, 'home', allDone ? '' : `<button class="btn-text" data-act="finish">마치기</button>`), tabs:false, full:true, after, html:`<div class="guide">
     <div class="g-head"><div class="row between"><p class="head num">${k}<span class="t-3"> / ${ids.length}</span></p><button class="chip ${allDone ? 'chip-ok' : 'chip-accent'}" data-act="list" aria-label="핀 목록 보기">${allDone ? '모두 찍었어요' : `남은 핀 ${left.length}`}${icon('chevR')}</button></div>
       <div class="segbar mt-8" style="--n:${ids.length}">${ids.map(id => `<i class="${isDone(ses, id) ? 'done' : id === ui.sel ? 'now' : skipped.includes(id) ? 'skip' : ''}"></i>`).join('')}</div></div>

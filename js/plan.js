@@ -42,7 +42,7 @@ function pinMark(id, {size = 28, label = false} = {}){
   const p = P(id);
   return `<span class="pinmark${p.hid ? ' hid' : ''}"><svg class="pinmark-ic" viewBox="0 0 32 32" width="${size}" height="${size}" aria-hidden="true">`
     + `<path class="pm-cone" d="M16 16L29.9 8A16 16 0 0 1 29.9 24Z" transform="rotate(${pinAngle(p).toFixed(1)} 16 16)"/>`
-    + `<circle class="pm-dot" cx="16" cy="16" r="9.5"/><text class="pm-num" x="16" y="19.9">${id}</text></svg>${label ? `<b>${p.name}</b>` : ''}</span>`;
+    + `<circle class="pm-dot" cx="16" cy="16" r="9.5"/><text class="pm-num" x="16" y="19.9">${id}</text></svg><span class="sr">${id}번 핀</span>${label ? `<b>${p.name}</b>` : ''}</span>`;
 }
 
 function planSVG({session = null, sel = null, ids = null, interactive = false, marked = null, cone = true, callout = true, anim = false, cones = false, cls = ''} = {}){

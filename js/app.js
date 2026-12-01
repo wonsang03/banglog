@@ -145,13 +145,16 @@ function bindSwipe(){
 }
 
 // 촬영 안내 창의 이전·다음 핀(넘기기 버튼과 좌우 밀기가 같이 쓴다). 들어오는 방향 애니메이션은 ui.slide
-function stepPin(dir){ const ses = cur(); if(!ses) return; const ids = ses.ids || ALL, i = ids.indexOf(ui.sel) + dir;
-  if(i < 0 || i >= ids.length) return; ui.sel = ids[i]; ui.slide = dir; buzz(8); render(); }
+// 화면 읽기 프로그램에는 다시 그려도 남아 있는 #live로 바뀐 핀을 알린다
+function stepPin(dir){ const ses = cur(); if(!ses){ ui.focusStep = null; return; } const ids = ses.ids || ALL, i = ids.indexOf(ui.sel) + dir;
+  if(i < 0 || i >= ids.length){ ui.focusStep = null; return; } ui.sel = ids[i]; ui.slide = dir; buzz(8); render();
+  const live = $('#live'); if(live) live.textContent = `${ui.sel}번 핀 ${P(ui.sel).name}, ${i + 1} / ${ids.length}`; }
 
 // ── 동작
 const ACT = {
-  pinPrev(){ stepPin(-1); },
-  pinNext(){ stepPin(1); },
+  // 넘기기 버튼으로 넘기면 다시 그린 뒤에도 같은 버튼에 키보드 초점을 둔다(촬영 안내 화면의 after)
+  pinPrev(){ ui.focusStep = 'pinPrev'; stepPin(-1); },
+  pinNext(){ ui.focusStep = 'pinNext'; stepPin(1); },
   obNext(){ ui.obFrom = ui.ob; ui.ob = Math.min(OB.length - 1, ui.ob + 1); render(); },
   // 단계 점: 어디를 눌러도 다음 단계(마지막 단계에서는 누를 수 없다). 이전 단계는 오른쪽으로 밀거나 ← 키
   obDot(){ if(ui.ob < OB.length - 1){ ui.obFrom = ui.ob; ui.ob++; render(); } },
