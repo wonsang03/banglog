@@ -112,7 +112,7 @@ const careSheet = id => {
     ${t.dont.length ? `<div class="care-dont"><b>하지 말 것</b><ul>${t.dont.map(s => `<li>${s}</li>`).join('')}</ul></div>` : ''}
     ${t.photoFirst ? `<p class="note care-photo">지우기 전에 사진부터 남겨 두세요. 집주인에게 알릴 때 근거가 돼요.</p>
       <button class="btn btn-block" data-act="careRepair" data-tpin="${t.pins[0]}">수리 요청으로 기록하기</button>` : ''}
-    <div class="care-srcs"><b>출처</b>${t.src.map(s => `<a class="care-src" href="${s.url}" target="_blank" rel="noopener">${s.name} 「${s.title}」 ↗</a>`).join('')}</div>`;
+    <div class="care-srcs"><b>출처</b>${t.src.map(s => `<a class="care-src" href="${s.url}" target="_blank" rel="noopener">${s.approx ? `${s.name} — ${s.title}` : `${s.name} 「${s.title}」`} ↗</a>`).join('')}</div>`;
 };
 VIEWS.care = () => {
   const month = careOfMonth(), mo = new Date(Date.now()).getMonth() + 1;

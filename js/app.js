@@ -36,7 +36,8 @@ function go(s, how){ if(s !== 'camera') stopCam(); if(s === 'onboard'){ ui.ob = 
 
 // ── 화면 기록: 휴대폰 뒤로 가기(버튼·가장자리 스와이프)로 이전 화면, 창이 열려 있으면 창부터 닫는다.
 // 화면 순서는 앱이 NAV.stack으로 직접 관리하고, 브라우저 기록에는 뒤로 가기를 받아 낼 칸(guard) 하나만 둔다.
-// 앱이 history.back()을 부르는 건 홈으로 돌아와 guard 칸이 필요 없어졌을 때(disarmGuard)뿐이고,
+// 앱이 history.back()을 직접 부르는 곳은 세 곳이다. 홈으로 돌아와 guard 칸이 필요 없어졌을 때(disarmGuard),
+// 화면 안의 뒤로 버튼(ACT.navBack), 첫 화면에서 사이트를 떠날 때다. disarmGuard로 부른 뒤에는
 // 그 뒤로 가기가 끝나기 전에 들어온 guard 요청은 미뤘다가 처리해 순서가 꼬이지 않게 한다.
 const TAB_ROOTS = ['home', 'records', 'checkup', 'export'];
 const NAV = {stack:[], guard:false, skipPop:0, pendingArm:false};

@@ -26,9 +26,9 @@ const CARE = [
       "물을 흥건하게 뿌려 닦지 않아요.",
     ],
     src: [
-      { name: "LX Z:IN(LX하우시스)", title: "장판 제품 안내(엑스컴포트 장판) — 사용·관리 시 주의사항", url: "https://www.lxzin.com/zin/product/12127", checked: '2026-12-01' },
+      { name: "LX Z:IN(LX하우시스)", title: "장판 제품 안내(엑스컴포트 장판) — 사용·관리 시 주의사항", url: "https://www.lxzin.com/zin/product/12127", approx: true, checked: '2026-12-01' },
       { name: "LX Z:IN(LX하우시스)", title: "LX Maintenance Guide (바닥재 관리 가이드, 영문 PDF)", url: "https://img.lxhausys.com/2024/content/files/202408021413/LX%20MAINTENANCE%20GUIDE.pdf", checked: '2026-12-01' },
-      { name: "LX Z:IN(LX하우시스)", title: "바닥재 A to Z (장판 관리 요약)", url: "https://www.lxzin.com/styling/style-guide/detail/6619", checked: '2026-12-01' },
+      { name: "LX Z:IN(LX하우시스)", title: "바닥재 A to Z (장판 관리 요약)", url: "https://www.lxzin.com/styling/style-guide/detail/6619", approx: true, checked: '2026-12-01' },
     ],
   },
   {
@@ -54,11 +54,11 @@ const CARE = [
     ],
     src: [
       { name: "LX Z:IN(LX하우시스)", title: "[고급] 벽지", url: "https://www.lxzin.com/styling/style-guide/detail/5959", checked: '2026-12-01' },
-      { name: "LX Z:IN(LX하우시스)", title: "벽지 보수 안내(이음새·긁힘 보수 글)", url: "https://www.lxzin.com/styling/style-guide/detail/6270", checked: '2026-12-01' },
+      { name: "LX Z:IN(LX하우시스)", title: "벽지 보수 안내(이음새·긁힘 보수 글)", url: "https://www.lxzin.com/styling/style-guide/detail/6270", approx: true, checked: '2026-12-01' },
     ],
   },
   {
-    id: "room-outlet-dust", zone: "room", pins: [10], months: [], photoFirst: false,
+    id: "room-outlet-dust", zone: "room", pins: [10], months: [], photoFirst: true,
     title: "콘센트 주변은 물 없이 살펴봐요",
     when: "콘센트 주변에 먼지나 그을음이 보일 때",
     need: [
@@ -69,6 +69,7 @@ const CARE = [
       "플러그가 콘센트에 끝까지 꽂혀 있는지 확인해요.",
       "콘센트나 플러그 색이 변했거나 너무 뜨거우면 바로 쓰지 말아요.",
       "이상한 흔적은 사진으로 남겨 두세요.",
+      "그을음이나 변색이 있거나 뜨거우면 그 콘센트는 쓰지 말고 집주인에게 알려요. 다시 찍기의 수리 요청으로 기록해 두세요.",
     ],
     dont: [
       "콘센트에 물을 뿌리거나 젖은 걸레로 닦지 않아요. 닦기 전에는 꼭 전원을 꺼요.",
@@ -78,7 +79,7 @@ const CARE = [
     src: [
       { name: "한국전기안전공사", title: "번개맨과 함께 알아보는 전기 안전수칙 (정책브리핑 게재)", url: "https://www.korea.kr/news/policyNewsView.do?newsId=148809531", checked: '2026-12-01' },
       { name: "행정안전부 국민재난안전포털", title: "전기·가스 사고 행동요령", url: "https://www.safekorea.go.kr/safekorea-kor/acts/nacts/action-guide.do?category=electircGasAccident&actsHeaderTitle=%EC%A0%84%EA%B8%B0%C2%B7%EA%B0%80%EC%8A%A4+%EC%82%AC%EA%B3%A0&menuSn=4", checked: '2026-12-01' },
-      { name: "행정안전부 국민재난안전포털", title: "국민행동요령 — 가정에서 전기안전 요령(트래킹 설명)", url: "https://mepv2.safekorea.go.kr/safety_guide/safeGuide/showDetail_02019_18.html", checked: '2026-12-01' },
+      { name: "행정안전부 국민재난안전포털", title: "국민행동요령 — 가정에서 전기안전 요령(트래킹 설명)", url: "https://mepv2.safekorea.go.kr/safety_guide/safeGuide/showDetail_02019_18.html", approx: true, checked: '2026-12-01' },
     ],
   },
   {
@@ -88,7 +89,6 @@ const CARE = [
     need: [
       "선풍기",
       "시판 제습제(라벨대로 사용)",
-      "신문지",
     ],
     steps: [
       "날씨 좋은 날 붙박이장 문을 활짝 열어 바람을 통하게 해요. 일주일에 한 번쯤이 좋아요.",
@@ -128,6 +128,7 @@ const CARE = [
     dont: [
       "락스 같은 염소계 제거제는 산성 세제, 식초, 구연산, 암모니아와 섞지 않아요. 유독가스가 생겨요.",
       "곰팡이 위에 페인트나 실리콘을 덧바르지 않아요.",
+      "제거제는 눈에 안 띄는 곳에 먼저 발라 봐요. 벽지가 변색될 수 있어요. 합지 벽지는 젖은 걸레로 닦지 않아요.",
       "넓게 번졌거나 벽지 속까지 퍼졌다면 혼자 무리해서 닦지 말고 기록해 두세요.",
     ],
     src: [
@@ -328,7 +329,7 @@ const CARE = [
     ],
     src: [
       { name: "정책브리핑(식품의약품안전처)", title: "욕실·주방 곰팡이 제거 꿀팁!", url: "https://www.korea.kr/news/policyNewsView.do?newsId=148877022", checked: '2026-12-01' },
-      { name: "문화체육관광부 K-공감", title: "안쪽에서 바깥쪽 높은 곳에서 낮은 곳으로 (청소 순서 안내)", url: "https://gonggam.korea.kr/newsView.do?newsId=01JCGE998DGJM000", checked: '2026-12-01' },
+      { name: "문화체육관광부 K-공감", title: "안쪽에서 바깥쪽 높은 곳에서 낮은 곳으로 (청소 순서 안내)", url: "https://gonggam.korea.kr/newsView.do?newsId=01JCGE998DGJM000", approx: true, checked: '2026-12-01' },
       { name: "LX Z:IN(LX하우시스)", title: "[고급] 욕실 관리 노하우", url: "https://www.lxzin.com/styling/style-guide/detail/568", checked: '2026-12-01' },
     ],
   },
@@ -407,11 +408,11 @@ const CARE = [
       "방충망은 봄에 한두 번 정도 닦아요.",
     ],
     dont: [
-      "베이킹소다와 식초를 섞어서 한 번에 뿌리지 않아요. 따로 쓰면 돼요.",
+      "베이킹소다와 식초를 섞어서 한 번에 뿌리지 않아요. 섞으면 세정력이 떨어져요. 따로 쓰면 돼요.",
       "식용 베이킹파우더는 청소용으로 쓰지 않아요.",
     ],
     src: [
-      { name: "강남구", title: "창문 열기 두려운 봄, 천연세제로 완성하는 (강남라이프 368호)", url: "https://www.gangnam.go.kr/gangnamlife/2026/html/vol368/sub01_08.html", checked: '2026-12-01' },
+      { name: "강남구", title: "창문 열기 두려운 봄, 천연세제로 완성하는 (강남라이프 368호)", url: "https://www.gangnam.go.kr/gangnamlife/2026/html/vol368/sub01_08.html", approx: true, checked: '2026-12-01' },
       { name: "LX Z:IN(LX하우시스)", title: "[초급] 창호의 세계 ⑩ - 부자재 2", url: "https://www.lxzin.com/styling/style-guide/detail/821", checked: '2026-12-01' },
     ],
   },
